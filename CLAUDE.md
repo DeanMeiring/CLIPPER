@@ -1991,6 +1991,15 @@ merge it yourself; merging stays Dean's call per the rule above.
   `custom: True`, options `planned_file`); Remake skips it. Keep each file
   small (a 30 s Short is ~15-20 MB) and delete files of posted slots on
   the next planning run so the repo doesn't bloat.
+- **Goal: 1,000 subscribers by 31 Dec 2026 (29 Nov):** Dean (Dropvolve
+  had ~300 subs on 18 Nov): "take it more seriously ... we do well 1 or 2
+  videos and then stop". Claude runs the channel closely: weekly plan +
+  in-depth analysis (Mon), a mid-week replan (Thu), a light daily check
+  that the day's videos posted; agents allowed in that session for
+  research / building; if usage runs out, stop and pick up again when it
+  resets. The report's audience line carries `channel_now` (total subs,
+  views, videos via `get_own_channel`, which now also returns
+  statistics) so progress to 1,000 is tracked run by run.
 - **In-depth stats (29 Nov):** Dean wants a deep weekly analysis (when
   videos do well, who the audience is). The daily report now also has an
   `audience` line (`youtube_analytics.get_audience`, last 28 days to

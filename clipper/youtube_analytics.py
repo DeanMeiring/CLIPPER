@@ -30,11 +30,15 @@ def _get(url: str, access_token: str, params: dict) -> dict:
 
 def get_own_channel(access_token: str) -> Optional[dict]:
     """The connected account's own channel id + display name."""
-    data = _get(CHANNELS_URL, access_token, {"part": "id,snippet", "mine": "true"})
+    data = _get(CHANNELS_URL, access_token, {"part": "id,snippet,statistics", "mine": "true"})
     items = data.get("items") or []
     if not items:
         return None
-    return {"id": items[0]["id"], "title": items[0]["snippet"]["title"]}
+    st = items[0].get("statistics") or {}
+    return {"id": items[0]["id"], "title": items[0]["snippet"]["title"],
+            "subscribers": int(st["subscriberCount"]) if str(st.get("subscriberCount", "")).isdigit() else None,
+            "total_views": int(st["viewCount"]) if str(st.get("viewCount", "")).isdigit() else None,
+            "videos": int(st["videoCount"]) if str(st.get("videoCount", "")).isdigit() else None}
 
 
 def get_video_retention(access_token: str, channel_id: str, lookback_days: int = 90, max_videos: int = 50) -> dict:

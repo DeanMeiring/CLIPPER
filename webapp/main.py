@@ -8032,6 +8032,8 @@ def _balls_learn() -> dict:
               "curves": curves}
     try:        # who watches / how they find the channel (29 Nov: Dean asked for in-depth weekly stats)
         report["audience"] = youtube_analytics.get_audience(token, channel)
+        own = youtube_analytics.get_own_channel(token) or {}
+        report["audience"]["channel_now"] = {k: own.get(k) for k in ("subscribers", "total_views", "videos")}
     except Exception as e:      # noqa: BLE001 -- a bonus; the report stands without it
         print(f"[balls-learn] no audience report: {e}", flush=True)
     _balls_write_json(_balls.root / "report.json", report)
