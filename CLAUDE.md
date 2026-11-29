@@ -2056,6 +2056,13 @@ sections below about those features describe the archived code.
   posts until then (learning still runs) -- set it with a direct push when
   the numbers look soft-locked (new videos stuck at a few views for hours,
   every video flat in Realtime).
+- **New-niche research (29 Nov):** Dean wants in-depth research and idea
+  brainstorming on new niches for other channels every two weeks. A
+  scheduled run on the 1st and 15th at 10:07 SA does it (subagents allowed):
+  it ranks 3-5 faceless, automatable niches, writes a pilot plan for the top
+  1-2, publishes an artifact page and logs each edition in
+  `clipper/niche_research.md`. It is research only: nothing gets built and
+  no channel is started without Dean's go-ahead. Dropvolve stays the focus.
 - **In-depth stats (29 Nov):** Dean wants a deep weekly analysis (when
   videos do well, who the audience is). The daily report now also has an
   `audience` line (`youtube_analytics.get_audience`, last 28 days to
