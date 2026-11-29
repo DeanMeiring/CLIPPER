@@ -2042,6 +2042,20 @@ sections below about those features describe the archived code.
   marked "why": "moonshot: ...". At most one a day, never in place of a
   slot the subscriber plan needs; the Mon/Thu runs keep them and report
   the biggest video vs 1M.
+- **ntfy alerts + plan pause (29 Nov):** Dean: use judgment, "if you see
+  we soft locked then stop posting for a day", and "if the YouTube channel
+  [is] broken or Insta, notify me on the ntfy app, but don't tell me
+  anything else on that". `clipper/ball_alerts.py` posts to
+  `NTFY_SERVER`/`NTFY_TOPIC` (Railway variable; nothing is sent without
+  it), each problem at most once per 12 h (`_balls/alerts.json`). Only
+  these fire: YouTube disconnected while a slot is due, an upload error, a
+  slot that passed 1-6 h ago with nothing on YouTube, Instagram
+  disconnected while a public video waits for it, a Reel that failed. Never
+  use ntfy for reports or anything else. `ball_plan.json` takes
+  `"pause_until": "YYYY-MM-DDTHH:MM"` (SA): the autopilot neither makes nor
+  posts until then (learning still runs) -- set it with a direct push when
+  the numbers look soft-locked (new videos stuck at a few views for hours,
+  every video flat in Realtime).
 - **In-depth stats (29 Nov):** Dean wants a deep weekly analysis (when
   videos do well, who the audience is). The daily report now also has an
   `audience` line (`youtube_analytics.get_audience`, last 28 days to
