@@ -31,6 +31,7 @@ from pydantic import BaseModel
 
 
 from clipper import ball_songs
+from clipper import ball_alerts
 from clipper import ball_channel
 from clipper import ball_learn
 from clipper import ball_crowd
@@ -1543,11 +1544,31 @@ def _balls_plan() -> dict:
                 if re.fullmatch(r"\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d", at) and (
                         e.get("file") or fmt in ball_evolution.FORMATS + ("crowd",)):
                     slots[at] = e
-            _balls_plan_cache.update(mtime=m, slots=slots)
+            pause = 0.0
+            if re.fullmatch(r"\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d", str(data.get("pause_until") or "")):
+                pause = datetime.datetime.strptime(data["pause_until"], "%Y-%m-%dT%H:%M").replace(
+                    tzinfo=_balls_tz()).timestamp()
+            _balls_plan_cache.update(mtime=m, slots=slots, pause=pause)
         except (OSError, ValueError) as e:
             print(f"[plan] can't read {BALLS_PLAN_FILE.name}: {e}", flush=True)
-            _balls_plan_cache.update(mtime=m, slots={})
+            _balls_plan_cache.update(mtime=m, slots={}, pause=0.0)
     return _balls_plan_cache["slots"]
+
+
+def _balls_plan_pause() -> float:
+    """The plan's ``pause_until`` ("YYYY-MM-DDTHH:MM" SA) as a timestamp, 0
+    without one. Claude sets it when the channel looks soft-locked (Dean, 29
+    Nov: "if you see we soft locked then stop posting for a day")."""
+    _balls_plan()
+    return float(_balls_plan_cache.get("pause") or 0.0)
+
+
+_balls_alert_file = BASE_DIR / "_balls" / "alerts.json"
+
+
+def _balls_alert(key: str, title: str, message: str) -> None:
+    """ntfy phone alert, only for videos not going out (ball_alerts)."""
+    ball_alerts.send(_balls_alert_file, key, title, message)
 
 
 def _balls_plan_entry(dt: datetime.datetime) -> Optional[dict]:
@@ -2667,12 +2688,14 @@ def _balls_autopilot_tick(reason: str = "loop") -> dict:
         s = _balls.settings()
         if not s.get("autopilot"):
             return {"autopilot": False}
-        if time.time() < BALLS_PAUSE_UNTIL:
+        pause = max(BALLS_PAUSE_UNTIL, _balls_plan_pause())
+        if time.time() < pause:
             # Dean (28 Nov): the channel looked soft-locked again, so no
-            # posting or making until Monday; the daily numbers still come in
+            # posting or making until Monday; the daily numbers still come in.
+            # Since 29 Nov the plan's pause_until does the same (Claude's call).
             if _balls_learn_due(s) and _youtube_token_stores[BALLS_PROFILE].is_connected():
                 threading.Thread(target=_balls_learn_bg, args=("daily",), daemon=True).start()
-            return {"paused_until": BALLS_PAUSE_UNTIL}
+            return {"paused_until": pause}
         _balls_auto_remake()
         _balls_resume()
         if _balls_learn_due(s) and _youtube_token_stores[BALLS_PROFILE].is_connected():
@@ -2731,7 +2754,12 @@ def _balls_autopilot_tick(reason: str = "loop") -> dict:
         # with publishAt, so every Remake or change spent another of the
         # day's uploads; now a video costs an upload only when it posts. The
         # Railway waker wakes the app a few minutes after each slot.
-        if _youtube_token_stores[BALLS_PROFILE].is_connected():
+        yt_ok = _youtube_token_stores[BALLS_PROFILE].is_connected()
+        if not yt_ok and any((v.get("options") or {}).get("slot") and not v.get("youtube")
+                             and (v.get("options") or {}).get("slot") <= _slot_key(now) for v in _balls.videos()):
+            _balls_alert("youtube-disconnected", "Dropvolve: YouTube is disconnected",
+                         "Videos can't post. Open /ball-evolution and press Connect YouTube.")
+        if yt_ok:
             for v in sorted(_balls.videos(), key=lambda v: (v.get("options") or {}).get("slot") or ""):
                 slot = (v.get("options") or {}).get("slot")
                 if not slot or v.get("youtube") or _balls_view(v)["status"] != "ready":
@@ -2757,8 +2785,34 @@ def _balls_autopilot_tick(reason: str = "loop") -> dict:
                               f"YouTube's day (it resets at midnight California time)", flush=True)
                         break
                     out["errors"].append(f"{slot}: {e.detail}")
+                    _balls_alert("youtube-upload", "Dropvolve: a video didn't post to YouTube",
+                                 f"The {slot} video failed: {e.detail}")
+                except Exception as e:
+                    out["errors"].append(f"{slot}: {e}")
+                    _balls_alert("youtube-upload", "Dropvolve: a video didn't post to YouTube",
+                                 f"The {slot} video failed: {e}")
+        # 2a. a slot that passed over an hour ago with nothing on YouTube
+        # (render failed, upload failed, app asleep...): tell Dean once
+        if not out.get("quota_wait"):
+            for v in _balls.videos():
+                slot = (v.get("options") or {}).get("slot")
+                if not slot or v.get("youtube") or v.get("hidden") or not (v.get("options") or {}).get("auto"):
+                    continue
+                plan = _balls_plan()
+                if slot not in plan and any(k[:10] == slot[:10] for k in plan):
+                    continue        # a planned day without this slot: not meant to post
+                dt = datetime.datetime.strptime(slot, "%Y-%m-%dT%H:%M").replace(tzinfo=tz)
+                if datetime.timedelta(hours=1) <= now - dt <= datetime.timedelta(hours=6):
+                    _balls_alert(f"missed-{slot}", "Dropvolve: a video didn't go out",
+                                 f"The {slot} video isn't on YouTube (status: {_balls_view(v)['status']}).")
         # 3. Instagram, once the YouTube video is public
         ig = _instagram_stores["balls"].get_valid() if s.get("auto_instagram") else None
+        if s.get("auto_instagram") and not ig and any(
+                (v.get("youtube") or {}).get("publish_at_ts") and not v.get("instagram")
+                and 0 < time.time() - (v.get("youtube") or {}).get("publish_at_ts", 0) < 12 * 3600
+                for v in _balls.videos()):
+            _balls_alert("instagram-disconnected", "Dropvolve: Instagram is disconnected",
+                         "Reels can't post. Open /ball-evolution and reconnect Instagram.")
         if ig:
             for v in _balls.videos():
                 yt = v.get("youtube") or {}
@@ -2852,6 +2906,7 @@ def _balls_post_instagram(vid: str, token: dict) -> None:
         if isinstance(e, HTTPException):
             msg = e.detail
         print(f"[instagram] post {vid} failed: {e}")
+        _balls_alert("instagram-post", "Dropvolve: a Reel didn't post to Instagram", str(msg)[:300])
         try:
             _balls.update(vid, lambda v: v.update(instagram={"status": "error", "error": msg}))
         except (KeyError, OSError, ValueError):
