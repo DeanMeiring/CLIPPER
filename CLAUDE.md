@@ -1981,6 +1981,13 @@ merge it yourself; merging stays Dean's call per the rule above.
   report"), write the next ~4 days into the plan with a short `why` per
   slot and `notes` on what's being tested, push, check the deploy, tell
   Dean what the numbers showed and what's planned.
+  Dean also allowed Claude to make a video itself (rendered in the
+  sandbox) and post it: a plan slot with `"file": "clipper/planned/<name>.mp4"`,
+  `"title"`, `"description"` (`format` optional, default "custom") becomes
+  a ready video for that slot (`_balls_add_planned_file`, recipe
+  `custom: True`, options `planned_file`); Remake skips it. Keep each file
+  small (a 30 s Short is ~15-20 MB) and delete files of posted slots on
+  the next planning run so the repo doesn't bloat.
 - **Music only on the growing ball (21 Oct):** Dean: his songs only on
   `shrink` ("🔴 Ball grows every bounce"); every other kind plays just ball
   sounds and cursed sounds. `_balls_sound` in `_balls_make`: a song for

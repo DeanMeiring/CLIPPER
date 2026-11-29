@@ -7060,7 +7060,11 @@ def _balls_plan() -> dict:
             slots = {}
             for e in data.get("slots") or []:
                 at, fmt = str(e.get("at") or ""), e.get("format")
-                if re.fullmatch(r"\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d", at) and fmt in ball_evolution.FORMATS + ("crowd",):
+                if e.get("file"):       # a video Claude made itself, committed to the repo
+                    e = dict(e, format=fmt or "custom")
+                    fmt = e["format"]
+                if re.fullmatch(r"\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d", at) and (
+                        e.get("file") or fmt in ball_evolution.FORMATS + ("crowd",)):
                     slots[at] = e
             _balls_plan_cache.update(mtime=m, slots=slots)
         except (OSError, ValueError) as e:
@@ -7071,6 +7075,26 @@ def _balls_plan() -> dict:
 
 def _balls_plan_entry(dt: datetime.datetime) -> Optional[dict]:
     return _balls_plan().get(_slot_key(dt))
+
+
+def _balls_add_planned_file(dt: datetime.datetime, e: dict) -> bool:
+    """A planned slot whose video Claude rendered itself (29 Nov, Dean allowed
+    it): ``e["file"]`` is a repo path (e.g. clipper/planned/<name>.mp4); it
+    becomes a ready video for that slot with the plan's title/description."""
+    src = (BALLS_PLAN_FILE.parent.parent / str(e["file"])).resolve()
+    root = BALLS_PLAN_FILE.parent.parent.resolve()
+    if root not in src.parents or not src.is_file():
+        print(f"[plan] {_slot_key(dt)}: file {e['file']} not found", flush=True)
+        return False
+    title = (e.get("title") or e.get("hook") or "").strip()[:100] or "Ball Evolution"
+    v = _balls.new_video({"format": e["format"], "slot": _slot_key(dt), "auto": True, "planned_file": e["file"]})
+    shutil.copyfile(src, _balls.video_dir(v["id"]) / "video.mp4")
+    recipe = {"format": e["format"], "hook": title, "custom": True, "plan": {"why": e.get("why") or ""}}
+    _balls.update(v["id"], lambda x: x.update(status="ready", recipe=recipe, title=title,
+                                              description=(e.get("description") or "").strip(), progress=1.0,
+                                              made_at=time.time()))
+    print(f"[plan] {v['id']} for {_slot_key(dt)}: Claude's own video {e['file']}", flush=True)
+    return True
 
 
 def _balls_format_for(dt: datetime.datetime, s: Optional[dict] = None) -> str:
@@ -8200,6 +8224,12 @@ def _balls_autopilot_tick(reason: str = "loop") -> dict:
                 continue
             if _balls_crowd_slot(dt, s):
                 continue        # comment fights are made just in time (below)
+            planned = _balls_plan_entry(dt)
+            if planned and planned.get("file"):
+                if _balls_add_planned_file(dt, planned):
+                    taken.add(_slot_key(dt))
+                    out["planned"] += 1
+                continue
             _balls.new_video({"format": _balls_format_for(dt, s), "slot": _slot_key(dt), "auto": True})
             taken.add(_slot_key(dt))
             making += 1
@@ -8456,6 +8486,8 @@ def _balls_remake_upcoming() -> dict:
         made = v.get("recipe") or v.get("status") in ("picking", "rendering", "ready", "error")
         if v.get("youtube") or v["id"] in _balls_uploading or not made:
             continue        # on YouTube, uploading right now, or not made yet (it'll get the new look)
+        if (v.get("options") or {}).get("planned_file"):
+            continue        # Claude's own rendered video: nothing to remake
         slot = (v.get("options") or {}).get("slot")
         if slot and not _balls_slot_live(slot):
             # its posting time went by without it (7 Nov: a Remake re-made
