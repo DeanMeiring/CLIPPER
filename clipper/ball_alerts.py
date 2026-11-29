@@ -49,7 +49,7 @@ def send(state_file: Path, key: str, title: str, message: str, now: Optional[flo
             print(f"[alert] ntfy failed ({key}): {e}", flush=True)
             return False
         state[key] = now
-        state = {k: t for k, t in state.items() if now - float(t) < 7 * 86400}
+        state = {k: t for k, t in state.items() if k.startswith("_") or now - float(t) < 7 * 86400}
         try:
             state_file.parent.mkdir(parents=True, exist_ok=True)
             state_file.write_text(json.dumps(state))
@@ -57,3 +57,40 @@ def send(state_file: Path, key: str, title: str, message: str, now: Optional[flo
             pass
         print(f"[alert] sent: {title}", flush=True)
         return True
+
+
+def setup_test(state_file: Path) -> bool:
+    """Once per topic: a "you're set up" message, so Dean sees the alerts
+    reach his phone (29 Nov: "test it"). Remembered in ``state_file`` under
+    "_setup" with the topic, so it never repeats for the same topic."""
+    topic = (os.environ.get("NTFY_TOPIC") or "").strip()
+    if not topic:
+        return False
+    try:
+        state = json.loads(state_file.read_text())
+    except (OSError, ValueError):
+        state = {}
+    if state.get("_setup") == topic:
+        return False
+    server = (os.environ.get("NTFY_SERVER") or "https://ntfy.sh").rstrip("/")
+    try:
+        import requests
+
+        r = requests.post(f"{server}/{topic}", timeout=15, data=(
+            "Test from the app: alerts work. You'll only hear from here if YouTube or "
+            "Instagram stop posting.").encode("utf-8"),
+            headers={"Title": "Dropvolve alerts are set up", "Tags": "white_check_mark"})
+        r.raise_for_status()
+    except Exception as e:
+        print(f"[alert] ntfy test failed: {e}", flush=True)
+        return False
+    with _lock:
+        try:
+            state = json.loads(state_file.read_text())
+        except (OSError, ValueError):
+            state = {}
+        state["_setup"] = topic
+        state_file.parent.mkdir(parents=True, exist_ok=True)
+        state_file.write_text(json.dumps(state))
+    print("[alert] ntfy test sent", flush=True)
+    return True

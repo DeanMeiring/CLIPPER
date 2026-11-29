@@ -2876,6 +2876,10 @@ threading.Thread(target=_balls_autopilot_on_start, name="ball-autopilot-start", 
 threading.Thread(target=_balls_seed_starters, name="ball-starter-packs", daemon=True).start()
 
 
+# a one-time "alerts are set up" ntfy message per topic (ball_alerts.setup_test)
+threading.Thread(target=ball_alerts.setup_test, args=(_balls_alert_file,), name="ntfy-test", daemon=True).start()
+
+
 # Public on purpose (no app password): the cron waker calls it. The key is
 # the AUTOPILOT_KEY variable; without it set, this route doesn't exist.
 @app.get("/autopilot/tick")
