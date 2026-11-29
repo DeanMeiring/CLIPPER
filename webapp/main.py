@@ -6069,7 +6069,9 @@ def _balls_make(vid: str) -> None:
         try:
             at = datetime.datetime.strptime(opts["slot"], "%Y-%m-%dT%H:%M").replace(tzinfo=_balls_tz())
             fmt = _balls_format_for(at, settings)
-            if not (_balls_crowd_slot(at, settings) or _balls_league_slot(at, settings)
+            if _balls_plan_entry(at):
+                pass                # Claude's plan picked this kind on purpose
+            elif not (_balls_crowd_slot(at, settings) or _balls_league_slot(at, settings)
                     or settings.get("drop", True)):   # those slots keep their kind
                 fmt = _balls_debut_kind(_balls.videos()) or fmt
             elif settings.get("drop", True) and not (_balls_crowd_slot(at, settings)
@@ -6203,6 +6205,13 @@ def _balls_make(vid: str) -> None:
                                                    recipe["seed"])
     if fmt != "merge" and fmt not in ball_evolution.NO_PACK:
         recipe["bed"] = settings.get("bed") or "auto"
+    planned = _balls_plan().get(opts.get("slot") or "") if opts.get("auto") else None
+    if planned and planned.get("format") == fmt:
+        recipe.update(planned.get("recipe") or {})      # e.g. shape, style, crash
+        if planned.get("hook"):
+            recipe["hook"] = planned["hook"]
+        recipe["plan"] = {k: planned[k] for k in ("why",) if planned.get(k)} or True
+        print(f"[plan] {vid} for {opts.get('slot')}: {fmt}", flush=True)
     out_dir = _balls.video_dir(vid)
     tmp = out_dir / "video.part.mp4"
     cmd = [sys.executable, "-m", "clipper.ball_evolution", str(tmp), "--recipe", json.dumps(recipe), "--progress"]
@@ -7029,12 +7038,50 @@ def _balls_league_slot(dt: datetime.datetime, s: dict) -> bool:
             and dt.astimezone(_balls_tz()).strftime("%H:%M") == t and not _balls_crowd_slot(dt, s))
 
 
+BALLS_PLAN_FILE = Path(__file__).resolve().parent.parent / "clipper" / "ball_plan.json"
+BALLS_PLAN_TIMES = ("08:00", "10:00", "12:00", "15:00", "20:00")   # the Railway waker runs 5 min after these
+_balls_plan_cache: dict = {"mtime": None, "slots": {}}
+
+
+def _balls_plan() -> dict:
+    """Claude's posting plan (29 Nov: Dean asked Claude to plan the channel
+    like a social media manager): ``clipper/ball_plan.json`` =
+    {"made", "notes", "slots": [{"at": "YYYY-MM-DDTHH:MM" SA time, "format",
+    "hook"?, "recipe"?: {extra recipe fields}, "why"?}]}. Returns slot key ->
+    entry. A day with planned slots posts exactly those; a day without
+    falls back to the settings' times and rotation."""
+    try:
+        m = BALLS_PLAN_FILE.stat().st_mtime
+    except OSError:
+        return {}
+    if _balls_plan_cache["mtime"] != m:
+        try:
+            data = json.loads(BALLS_PLAN_FILE.read_text())
+            slots = {}
+            for e in data.get("slots") or []:
+                at, fmt = str(e.get("at") or ""), e.get("format")
+                if re.fullmatch(r"\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d", at) and fmt in ball_evolution.FORMATS + ("crowd",):
+                    slots[at] = e
+            _balls_plan_cache.update(mtime=m, slots=slots)
+        except (OSError, ValueError) as e:
+            print(f"[plan] can't read {BALLS_PLAN_FILE.name}: {e}", flush=True)
+            _balls_plan_cache.update(mtime=m, slots={})
+    return _balls_plan_cache["slots"]
+
+
+def _balls_plan_entry(dt: datetime.datetime) -> Optional[dict]:
+    return _balls_plan().get(_slot_key(dt))
+
+
 def _balls_format_for(dt: datetime.datetime, s: Optional[dict] = None) -> str:
     """The kind of video for the posting slot at dt: by the mix learned from
     the channel's numbers when learning is on, else BALLS_FORMAT_CYCLE. The
     comment-fight slot is always a comment fight; the league's slot (when
     one is set) a league duel."""
     s = s or _balls.settings()
+    planned = _balls_plan_entry(dt)
+    if planned:
+        return planned["format"]
     if _balls_crowd_slot(dt, s):
         return "crowd"
     if _balls_league_slot(dt, s):
@@ -7184,9 +7231,11 @@ def _balls_slots_ahead(s: dict, days: int, now: Optional[datetime.datetime] = No
     tz = _balls_tz()
     now = (now or datetime.datetime.now(tz)).astimezone(tz)
     out = []
+    plan = _balls_plan()
     for d in range(days + 1):
         day = now.date() + datetime.timedelta(days=d)
-        for t in _balls_slot_times(s):
+        planned = sorted(k[11:] for k in plan if k[:10] == day.isoformat())
+        for t in planned or _balls_slot_times(s):
             hh, mm = (int(x) for x in t.split(":"))
             dt = datetime.datetime.combine(day, datetime.time(hh, mm), tzinfo=tz)
             if dt > now:

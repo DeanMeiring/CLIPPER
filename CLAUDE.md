@@ -1961,6 +1961,26 @@ merge it yourself; merging stays Dean's call per the rule above.
   until then (no planning, making, uploads or Instagram). He also said
   this change and the Monday 02:00 analysis changes go straight to `main`
   without a PR (those two only).
+- **Claude plans the channel (29 Nov):** Dean: instead of the autopilot
+  posting a fixed rotation, Claude acts as the channel's social media
+  manager -- pull the analytics, plan the next days (what, when, title),
+  then read how they did and plan again; no PRs needed for this work
+  (commit + push straight to `main`). `clipper/ball_plan.json`
+  (`_balls_plan`, read on every tick, cached by mtime): `slots` of
+  {"at": "YYYY-MM-DDTHH:MM" SA, "format", "hook"?, "recipe"? (extra
+  recipe fields: shape, style, crash...), "why"?}. A day with planned
+  slots posts exactly those (`_balls_slots_ahead`), a planned slot keeps
+  its kind (no debut / rotation, `_balls_format_for` + `_balls_make`) and
+  its hook / recipe fields; days without a plan fall back to the settings'
+  times and `BALLS_DROP_CYCLE`, so the channel never goes dark if a
+  planning run is missed. Plan times only from `BALLS_PLAN_TIMES` (08:00,
+  10:00, 12:00, 15:00, 20:00): the Railway waker runs 5 min after those,
+  so the sleeping app wakes to post. Keep within `BALLS_UPLOADS_PER_DAY`
+  4 per YouTube day (resets ~10:00 SA). Planning runs Mon + Thu 02:00 SA
+  (a scheduled task in Claude's session): read the report (see "The daily
+  report"), write the next ~4 days into the plan with a short `why` per
+  slot and `notes` on what's being tested, push, check the deploy, tell
+  Dean what the numbers showed and what's planned.
 - **Music only on the growing ball (21 Oct):** Dean: his songs only on
   `shrink` ("🔴 Ball grows every bounce"); every other kind plays just ball
   sounds and cursed sounds. `_balls_sound` in `_balls_make`: a song for

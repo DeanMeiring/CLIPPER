@@ -1,0 +1,5 @@
+{
+  "made": "2026-11-29",
+  "notes": "Empty until Claude's first planning run (Mon 30 Nov 02:00 SA). Days with no planned slots fall back to the settings' times and BALLS_DROP_CYCLE.",
+  "slots": []
+}
