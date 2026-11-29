@@ -6,6 +6,13 @@ Default: **create the PR and stop there.** Dean merges it himself on GitHub.
 Do not merge PRs automatically unless he explicitly says so for that specific
 PR. This applies across sessions unless he states otherwise in the moment.
 
+Exception (29 Nov 2026): in the Dropvolve channel-manager session (the one
+running the Mon/Thu planning and daily checks), Dean said "from now on you
+can merge, but still create PR requests in this chat". There: open a PR for
+code changes, check it, merge it yourself, then confirm the Railway deploy.
+Channel-plan pushes (`clipper/ball_plan.json`, report tweaks) still go
+straight to `main`.
+
 ## Watching PRs
 
 When asked to watch/babysit a PR (or by default after opening one), subscribe
@@ -30,6 +37,33 @@ merge it yourself; merging stays Dean's call per the rule above.
   still holds a stale nested-path (`clipper/clipper/*.py`) history whose
   content is all in `main` already. Don't build on it or try to push it:
   it has diverged, and the force-push needed is blocked in auto mode.
+
+## The app is Ball Evolution only (29 Nov 2026)
+
+Dean: "remove all other functionalities ... we're just going to focus on
+this video generation", and keep the history. So the live app is only
+/ball-evolution (Dropvolve: making, the autopilot, YouTube + Instagram
+posting, learning/report, playlists, compilations). Everything else -- the
+Shorts clip pipeline (Home, jobs, Analytics, Hook Line, Rankings), the
+long-form documentaries, Caught On Code, Rocket League, Voices / the voice
+clone (Dean archived that too) -- was removed from `main` and is kept,
+working as it was, on the branch **`archive/full-app-2026-11-29`**. To
+bring a feature back, copy its modules and routes from that branch. The
+sections below about those features describe the archived code.
+
+- `webapp/main.py` was cut with an AST pass that kept the ball routes, the
+  YouTube / Instagram auth routes, `/ig-media`, `/autopilot/tick`,
+  `/healthz` and every top-level name they reach (~16k -> ~4.2k lines).
+  `/` redirects to /ball-evolution. Old data on the Railway volume
+  (`_longform`, `_rl`, job folders, `_youtube_oauth_token.json` of the
+  main / code / rl accounts) is left alone, just unused.
+- The song box's drop finder and duration moved to `clipper/ball_songs.py`
+  (from rocket_league / longform, same code); its "Add my Rocket League
+  songs" button went with Rocket League.
+- Dropped packages: yt-dlp, yt-dlp-ejs, chat-downloader, faster-whisper,
+  pocket-tts, torch (CPU) and Deno from the Docker image -- a much smaller
+  image and less memory. `clipper/assets/models` (thumbnail face models)
+  went too.
 
 ## What the app is now
 
