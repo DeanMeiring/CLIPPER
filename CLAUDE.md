@@ -6,6 +6,13 @@ Default: **create the PR and stop there.** Dean merges it himself on GitHub.
 Do not merge PRs automatically unless he explicitly says so for that specific
 PR. This applies across sessions unless he states otherwise in the moment.
 
+Exception (29 Nov 2026): in the Dropvolve channel-manager session (the one
+running the Mon/Thu planning and daily checks), Dean said "from now on you
+can merge, but still create PR requests in this chat". There: open a PR for
+code changes, check it, merge it yourself, then confirm the Railway deploy.
+Channel-plan pushes (`clipper/ball_plan.json`, report tweaks) still go
+straight to `main`.
+
 ## Watching PRs
 
 When asked to watch/babysit a PR (or by default after opening one), subscribe
