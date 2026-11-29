@@ -2034,6 +2034,14 @@ sections below about those features describe the archived code.
   resets. The report's audience line carries `channel_now` (total subs,
   views, videos via `get_own_channel`, which now also returns
   statistics) so progress to 1,000 is tracked run by run.
+- **Side goal: one video to 1M views (29 Nov):** Dean: "a side agent
+  ... whose goal is to get a video to 1 mil views, but main goal is
+  subscribers". A weekly Wednesday 02:00 SA "moonshot" run researches
+  what reaches 1M+ in the niche, picks one idea, builds it (PR, merged in
+  this session) or renders it, and adds 1-2 slots to `ball_plan.json`
+  marked "why": "moonshot: ...". At most one a day, never in place of a
+  slot the subscriber plan needs; the Mon/Thu runs keep them and report
+  the biggest video vs 1M.
 - **In-depth stats (29 Nov):** Dean wants a deep weekly analysis (when
   videos do well, who the audience is). The daily report now also has an
   `audience` line (`youtube_analytics.get_audience`, last 28 days to
