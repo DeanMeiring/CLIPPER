@@ -2056,6 +2056,13 @@ sections below about those features describe the archived code.
   posts until then (learning still runs) -- set it with a direct push when
   the numbers look soft-locked (new videos stuck at a few views for hours,
   every video flat in Realtime).
+- **How the channel session works (29 Nov):** Dean: "be intentional about
+  judgment" and use this chat for the checks. Every scheduled run (daily
+  21:10 check, Mon/Thu 02:00 plan + report, Wed 02:00 moonshot, 1st/15th
+  niche research) runs in the same session. Each run decides from the
+  numbers and says why. If usage runs low mid-run, don't rush or skip: save
+  what's done (push), then `send_later` a "resume <run>" message for when
+  usage resets, and finish then.
 - **New-niche research (29 Nov):** Dean wants in-depth research and idea
   brainstorming on new niches for other channels every two weeks. A
   scheduled run on the 1st and 15th at 10:07 SA does it (subagents allowed):
