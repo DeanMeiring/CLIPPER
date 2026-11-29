@@ -8246,6 +8246,10 @@ def _balls_autopilot_tick(reason: str = "loop") -> dict:
                     continue        # not its time yet
                 if now - dt > datetime.timedelta(hours=3):
                     continue        # long missed: leave it for a manual post
+                plan = _balls_plan()
+                if ((v.get("options") or {}).get("auto") and slot not in plan
+                        and any(k[:10] == slot[:10] for k in plan)):
+                    continue        # made before Claude's plan for that day, which has no such slot
                 try:
                     _balls_upload(v["id"], None)
                     out["scheduled"] += 1
