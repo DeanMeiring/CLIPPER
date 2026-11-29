@@ -46,7 +46,7 @@ sections below about those features describe the archived code.
 
 - `webapp/main.py` was cut with an AST pass that kept the ball routes, the
   YouTube / Instagram auth routes, `/ig-media`, `/autopilot/tick`,
-  `/healthz` and every top-level name they reach (~16k -> ~3.9k lines).
+  `/healthz` and every top-level name they reach (~16k -> ~4.2k lines).
   `/` redirects to /ball-evolution. Old data on the Railway volume
   (`_longform`, `_rl`, job folders, `_youtube_oauth_token.json` of the
   main / code / rl accounts) is left alone, just unused.
