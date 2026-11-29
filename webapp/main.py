@@ -7039,7 +7039,7 @@ def _balls_league_slot(dt: datetime.datetime, s: dict) -> bool:
 
 
 BALLS_PLAN_FILE = Path(__file__).resolve().parent.parent / "clipper" / "ball_plan.json"
-BALLS_PLAN_TIMES = ("08:00", "10:00", "12:00", "15:00", "20:00")   # the Railway waker runs 5 min after these
+BALLS_WAKER_SERVICE = "e805f1a8-46b1-4643-80f1-e5f1c5461868"   # ball-autopilot-waker: its cron follows the plan
 _balls_plan_cache: dict = {"mtime": None, "slots": {}}
 
 
@@ -8020,7 +8020,8 @@ def _balls_learn() -> dict:
     # logs (ball_learn.log_report) or for Dean to download
     rows = ball_learn.video_rows(videos, stats)
     curves = {}
-    for r in ball_learn.curve_picks(rows):
+    picks = {r["yt"]: r for r in ball_learn.curve_picks(rows) + ball_learn.recent_curve_picks(rows)}
+    for r in picks.values():
         try:
             curves[r["yt"]] = ball_learn.short_curve(
                 youtube_analytics.get_retention_curve(token, channel, r["yt"], r["posted"][:10]))
@@ -8029,6 +8030,10 @@ def _balls_learn() -> dict:
     report = {"at": data["at"], "source": out["source"], "notes": out["notes"], "weights": out["weights"],
               "looks": out["looks"], "channel": tab["channel"], "kinds": tab["kinds"], "videos": rows,
               "curves": curves}
+    try:        # who watches / how they find the channel (29 Nov: Dean asked for in-depth weekly stats)
+        report["audience"] = youtube_analytics.get_audience(token, channel)
+    except Exception as e:      # noqa: BLE001 -- a bonus; the report stands without it
+        print(f"[balls-learn] no audience report: {e}", flush=True)
     _balls_write_json(_balls.root / "report.json", report)
     ball_learn.log_report(report, log=lambda m: print(m, flush=True))
     return data

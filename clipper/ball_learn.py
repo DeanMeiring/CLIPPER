@@ -349,6 +349,12 @@ def curve_picks(rows: List[dict], n: int = CURVES) -> List[dict]:
     return old[:n] + old[-n:]
 
 
+def recent_curve_picks(rows: List[dict], lo_h: float = 48, hi_h: float = 240) -> List[dict]:
+    """Every video 2-10 days old: the newest ones whose curves exist, so each
+    planning run sees how the last plan's videos held viewers."""
+    return [r for r in rows if lo_h <= r["age_h"] <= hi_h]
+
+
 def short_curve(points: list, n: int = 20) -> List[float]:
     """A retention curve (ElapsedVideoTimeRatio, watch ratio, ...) cut to n
     points: the share still watching at 5%, 10% ... 100% of the video."""
@@ -380,4 +386,7 @@ def log_report(report: dict, log: Callable[[str], None] = print) -> None:
         line("video", r)
     for yt, c in (report.get("curves") or {}).items():
         line("curve", {"yt": yt, "watching": c})
-    line("end", {"lines": 3 + len(report.get("kinds") or {}) + len(report["videos"]) + len(report.get("curves") or {})})
+    if report.get("audience"):
+        line("audience", report["audience"])
+    line("end", {"lines": 3 + len(report.get("kinds") or {}) + len(report["videos"]) + len(report.get("curves") or {})
+                 + (1 if report.get("audience") else 0)})

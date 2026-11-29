@@ -1973,9 +1973,12 @@ merge it yourself; merging stays Dean's call per the rule above.
   its kind (no debut / rotation, `_balls_format_for` + `_balls_make`) and
   its hook / recipe fields; days without a plan fall back to the settings'
   times and `BALLS_DROP_CYCLE`, so the channel never goes dark if a
-  planning run is missed. Plan times only from `BALLS_PLAN_TIMES` (08:00,
-  10:00, 12:00, 15:00, 20:00): the Railway waker runs 5 min after those,
-  so the sleeping app wakes to post. Keep within `BALLS_UPLOADS_PER_DAY`
+  planning run is missed. Any posting time works (Dean, 29 Nov: "it
+  doesn't need to be the wake-up times"): each planning run sets the
+  Railway waker's cron (`ball-autopilot-waker`, `BALLS_WAKER_SERVICE`,
+  `update-service cronSchedule`, UTC = SA - 2 h) to 5 min after every
+  planned time AND the fallback `slots` times, so the sleeping app wakes to
+  post. Keep within `BALLS_UPLOADS_PER_DAY`
   4 per YouTube day (resets ~10:00 SA). Planning runs Mon + Thu 02:00 SA
   (a scheduled task in Claude's session): read the report (see "The daily
   report"), write the next ~4 days into the plan with a short `why` per
@@ -1988,6 +1991,16 @@ merge it yourself; merging stays Dean's call per the rule above.
   `custom: True`, options `planned_file`); Remake skips it. Keep each file
   small (a 30 s Short is ~15-20 MB) and delete files of posted slots on
   the next planning run so the repo doesn't bloat.
+- **In-depth stats (29 Nov):** Dean wants a deep weekly analysis (when
+  videos do well, who the audience is). The daily report now also has an
+  `audience` line (`youtube_analytics.get_audience`, last 28 days to
+  yesterday: age/gender, top countries, devices, traffic sources,
+  subscribed vs not, Shorts vs other, views / net subs / likes per day;
+  a refused part goes in `errors`) and retention curves for every video
+  2-10 days old (`ball_learn.recent_curve_picks`) besides the best and
+  worst. Posting time vs views comes from each video line's `posted`
+  (the Analytics API has no hour-of-day). Monday's planning run writes
+  the weekly deep dive for Dean.
 - **Music only on the growing ball (21 Oct):** Dean: his songs only on
   `shrink` ("🔴 Ball grows every bounce"); every other kind plays just ball
   sounds and cursed sounds. `_balls_sound` in `_balls_make`: a song for

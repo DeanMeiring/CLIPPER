@@ -261,3 +261,39 @@ def get_video_traffic(access_token: str, channel_id: str, video_id: str, start_d
         "metrics": "views", "dimensions": "insightTrafficSourceType", "sort": "-views", "filters": f"video=={video_id}",
     })
     return [{"source": r[0], "views": r[1]} for r in data.get("rows") or []]
+
+
+def get_audience(access_token: str, channel_id: str, days: int = 28) -> dict:
+    """Who watches and how they find the channel, over the last `days` days
+    (ending yesterday, UTC): age/gender, top countries, devices, traffic
+    sources, subscribed vs not, Shorts-feed vs other, and views / subs per
+    day. Every part is optional: a query YouTube refuses is left out
+    (``errors`` says which), so one missing report never sinks the rest."""
+    end = datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=1)
+    start = end - datetime.timedelta(days=days - 1)
+    base = {"ids": f"channel=={channel_id}", "startDate": start.isoformat(), "endDate": end.isoformat()}
+    out: dict = {"from": start.isoformat(), "to": end.isoformat(), "errors": []}
+
+    def q(name, params, shape):
+        try:
+            rows = _get(ANALYTICS_URL, access_token, {**base, **params}).get("rows") or []
+            out[name] = [shape(r) for r in rows]
+        except Exception as e:      # noqa: BLE001 -- e.g. too few viewers for demographics
+            out["errors"].append(f"{name}: {str(e)[:120]}")
+
+    q("age_gender", {"metrics": "viewerPercentage", "dimensions": "ageGroup,gender", "sort": "-viewerPercentage"},
+      lambda r: {"age": r[0], "gender": r[1], "pct": round(r[2], 1)})
+    q("countries", {"metrics": "views,averageViewPercentage,subscribersGained", "dimensions": "country",
+                    "sort": "-views", "maxResults": 15},
+      lambda r: {"country": r[0], "views": r[1], "avg_pct": round(r[2], 1), "subs": r[3]})
+    q("devices", {"metrics": "views,averageViewPercentage", "dimensions": "deviceType", "sort": "-views"},
+      lambda r: {"device": r[0], "views": r[1], "avg_pct": round(r[2], 1)})
+    q("traffic", {"metrics": "views", "dimensions": "insightTrafficSourceType", "sort": "-views"},
+      lambda r: {"source": r[0], "views": r[1]})
+    q("subscribed", {"metrics": "views,averageViewPercentage", "dimensions": "subscribedStatus"},
+      lambda r: {"status": r[0], "views": r[1], "avg_pct": round(r[2], 1)})
+    q("content_type", {"metrics": "views,engagedViews", "dimensions": "creatorContentType", "sort": "-views"},
+      lambda r: {"type": r[0], "views": r[1], "engaged": r[2]})
+    q("daily", {"metrics": "views,subscribersGained,subscribersLost,likes", "dimensions": "day", "sort": "day"},
+      lambda r: {"day": r[0], "views": r[1], "subs": r[2] - r[3], "likes": r[4]})
+    return out
