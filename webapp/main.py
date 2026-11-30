@@ -1060,8 +1060,11 @@ BALLS_FORMAT_CYCLE = ("duel", "escape", "shrink", "royale", "tourney", "center",
 # in this cycle, in the sticker / comic looks (BALLS_DROP_ARTS). Box 3 in 7 (an odd length, so with two
 # drop slots a day it isn't always the morning one); jaws was tried and its
 # trails turn into a tangle in that look.
-BALLS_DROP_CYCLE = ("ringfill", "box", "zen", "overflow", "ringfill", "press", "shrink", "box", "ringfill", "gears",
-                    "zen", "overflow", "ringfill", "box", "syringe", "zen", "ringfill", "press", "spikes", "shrink")
+# 30 Nov (Claude's first planning run): squish machines (median 1.2k) out,
+# overflow 1; ring fill / box / zen / shrink are where every hit since
+# 10 Nov came from. Only used on days the plan file doesn't cover.
+BALLS_DROP_CYCLE = ("ringfill", "box", "zen", "shrink", "ringfill", "box", "zen", "overflow", "ringfill", "box",
+                    "shrink", "zen", "ringfill", "box", "spikes", "zen", "ringfill", "box", "shrink", "zen")
 
 
 # (27 Nov: ring fill 3 for 3 on hits -- 68.6k in 48 h, 34k, 15.9k -- so 5 of 20;
@@ -1089,7 +1092,10 @@ BALLS_DROP_CYCLE = ("ringfill", "box", "zen", "overflow", "ringfill", "press", "
 BALLS_HOT_KINDS = ("box", "zen", "shrink", "escape")
 
 
-BALLS_HOT_SHARE = 0.75
+# 30 Nov: hot-start videos median 1.9k (5, none over 4k) vs 10.2k for the
+# same kinds without it (18, 9 over 10k): it skips the "one ball, empty
+# box" opening the question needs. Off; old recipes keep their field.
+BALLS_HOT_SHARE = 0.0
 
 
 # 10 Nov (the research on the channel's numbers): every hit was a fill-up
@@ -1111,7 +1117,7 @@ BALLS_DEBUT_SINCE = 1792360800          # 19 Oct 2026, 00:00 SA time
 
 # 18 Nov: Dean restarted after the pause and the ring fill / sorting race
 # only came "later" in the cycle: each goes out once first, then the cycle
-BALLS_DROP_DEBUT = {"press": 1, "gears": 1, "syringe": 1}    # 23 Nov: the new squish machines go first
+BALLS_DROP_DEBUT: dict = {}     # 30 Nov: nothing new jumps the queue (the plan file decides)
 
 
 BALLS_DROP_DEBUT_SINCE = 1795442921     # 23 Nov 2026, 16:00 SA
@@ -2982,7 +2988,7 @@ def balls_remake_upcoming() -> dict:
 # every made video that hasn't posted yet, once (Dean, 20 Nov: "I don't have
 # to go press a button because I forget"). Small fixes leave it alone, so
 # the queued videos aren't made again for nothing.
-BALLS_LOOK_VERSION = "2026-11-27 more ring fill"      # ring fill 5 of 20 drop slots
+BALLS_LOOK_VERSION = "2026-11-30 no hot start, square ring fill"
 
 
 def _balls_auto_remake() -> Optional[dict]:

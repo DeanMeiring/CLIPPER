@@ -46,7 +46,16 @@ PALETTES = [
     [(140, 230, 255), (110, 190, 255), (120, 150, 250), (150, 120, 240), (190, 100, 220), (230, 90, 180)],
     [(180, 250, 170), (120, 225, 170), (80, 200, 190), (70, 160, 210), (80, 120, 220), (100, 90, 210)],
     [(255, 190, 200), (255, 150, 170), (245, 110, 140), (220, 80, 120), (180, 60, 110), (130, 50, 100)],
+    # 30 Nov: more looks so a daily ring fill doesn't read as one template
+    [(255, 80, 80), (255, 165, 60), (255, 230, 70), (90, 220, 110), (70, 170, 255), (150, 100, 255), (230, 90, 220)],
+    [(240, 240, 240), (200, 200, 205), (160, 160, 170), (120, 120, 132), (85, 85, 98), (60, 60, 72)],
+    [(80, 255, 220), (70, 220, 255), (90, 160, 255), (150, 110, 255), (220, 90, 255), (255, 80, 190)],
 ]
+# 30 Nov: the square version ("Will it fill the whole square?"): recipe["shape"]
+# == "square" -- squares grow in a square; no shape = the circle, as before
+SQUARE_HOOKS = ["Will it fill the whole square?", "Square inside a square inside a square",
+                "Every bounce makes the square bigger", "How many squares fit inside?",
+                "Fill the square, then start again", "One more square every time"]
 HOOKS = ["Will it fill the whole circle?", "Every bounce makes it bigger", "How many circles fit inside?",
          "It grows until it fits", "Fill it, then start again", "Circle inside a circle inside a circle",
          "One more circle every time", "Will the last one fill the middle?"]
@@ -81,6 +90,7 @@ class RingFillSim:
         self.recipe = recipe
         self.rng = random.Random(f"ringfill-{recipe['seed']}")
         self.t = 0.0
+        self.square = recipe.get("shape") == "square"
         self.plan = rounds_for()
         self.n = len(self.plan)
         self.chain = [(None, f"circle {i + 1}") for i in range(self.n + 1)]   # (render's info: the rounds)
@@ -130,6 +140,8 @@ class RingFillSim:
         d = math.hypot(dx, dy) or 1e-6
         if self.R - self.r < 2.5 and self.R - self.target < 2.5:
             return self._lock()
+        if self.square:
+            return self._move_square(dx, dy)
         if d + self.r >= self.R:
             nx, ny = dx / d, dy / d
             dot = self.vx * nx + self.vy * ny
@@ -144,6 +156,34 @@ class RingFillSim:
                 self.sfx.append((self.t, "tap", self.r / F_R0))
             back = max(0.0, self.R - self.r - 0.5)
             self.x, self.y = F_CX + nx * min(d, back), F_CY + ny * min(d, back)
+        return False
+
+    def _move_square(self, dx: float, dy: float) -> bool:
+        """The square version: an axis-aligned square (half-side r) in a square
+        space (half-side R); a wall hit flips that axis, nudges the angle and
+        grows it the same way as the circle."""
+        hit = False
+        lim = max(0.0, self.R - self.r)
+        if abs(dx) >= lim and dx * self.vx > 0:
+            self.vx = -self.vx
+            hit = True
+        if abs(dy) >= lim and dy * self.vy > 0:
+            self.vy = -self.vy
+            hit = True
+        if hit:
+            a = math.atan2(self.vy, self.vx) + self.rng.uniform(-0.25, 0.25)
+            # keep clear of a straight-across bounce, which never reaches the corners
+            ax = abs(math.cos(a))
+            if ax < 0.25 or ax > 0.97:
+                a += 0.4
+            sp = F_SPEED * (1 + F_SPEEDUP * self.round)
+            self.vx, self.vy = sp * math.cos(a), sp * math.sin(a)
+            self.target = min(self.R, self.target + F_GROW * (self.R - self.target) + F_GROW_ADD)
+            self.bounces += 1
+            self.sfx.append((self.t, "tap", self.r / F_R0))
+        lim = max(0.0, self.R - self.r - 0.5)
+        self.x = F_CX + max(-lim, min(lim, dx))
+        self.y = F_CY + max(-lim, min(lim, dy))
         return False
 
     def _lock(self) -> bool:
@@ -216,16 +256,18 @@ class RingFillPainter:
         im = Image.new("RGB", (W * S, H * S), (8, 8, 10))
         d = ImageDraw.Draw(im)
         R0 = F_R0 + 8
-        d.ellipse([S * (F_CX - R0), S * (F_CY - R0), S * (F_CX + R0), S * (F_CY + R0)], outline=(95, 85, 70), width=3 * S)
+        shape = d.rectangle if sim.square else d.ellipse
+        shape([S * (F_CX - R0), S * (F_CY - R0), S * (F_CX + R0), S * (F_CY + R0)], outline=(95, 85, 70), width=3 * S)
         for ro, ri, k, _t in sim.locked:
-            d.ellipse([S * (F_CX - ro), S * (F_CY - ro), S * (F_CX + ro), S * (F_CY + ro)], fill=colour(self.recipe, k, sim.n))
+            shape([S * (F_CX - ro), S * (F_CY - ro), S * (F_CX + ro), S * (F_CY + ro)], fill=colour(self.recipe, k, sim.n))
             if ri > 0:
-                d.ellipse([S * (F_CX - ri), S * (F_CY - ri), S * (F_CX + ri), S * (F_CY + ri)], fill=(8, 8, 10))
+                shape([S * (F_CX - ri), S * (F_CY - ri), S * (F_CX + ri), S * (F_CY + ri)], fill=(8, 8, 10))
         self.layer = im.resize((W, H), Image.LANCZOS)
         self.layer_n = len(sim.locked)
         return self.layer
 
-    def _circle(self, im: Image.Image, x: float, y: float, r: float, c: tuple, fill: bool = False, width: int = F_STROKE):
+    def _circle(self, im: Image.Image, x: float, y: float, r: float, c: tuple, fill: bool = False, width: int = F_STROKE,
+                square: bool = False):
         """A smooth circle: drawn at 2x on a patch and reduced."""
         S = self.SS
         pad = width + 4
@@ -235,10 +277,11 @@ class RingFillPainter:
         cx, cy = (x - x0) * S, (y - y0) * S
         dd = ImageDraw.Draw(patch)
         box = [cx - r * S, cy - r * S, cx + r * S, cy + r * S]
+        draw = dd.rectangle if square else dd.ellipse
         if fill:
-            dd.ellipse(box, fill=255)
+            draw(box, fill=255)
         else:
-            dd.ellipse(box, outline=255, width=max(1, width * S))
+            draw(box, outline=255, width=max(1, width * S))
         mask = patch.resize((size, size), Image.LANCZOS)
         im.paste(Image.new("RGB", (size, size), c), (x0, y0), mask)
 
@@ -249,13 +292,14 @@ class RingFillPainter:
             age = sim.t - tl
             if age < 0.2:                       # a flash as it locks in
                 w = (1 - age / 0.2)
-                self._circle(im, F_CX, F_CY, ro + 6 + 22 * w, (255, 245, 225), width=max(2, int(6 * w)))
+                self._circle(im, F_CX, F_CY, ro + 6 + 22 * w, (255, 245, 225), width=max(2, int(6 * w)),
+                             square=sim.square)
         if sim.done_at is None:
             c = colour(self.recipe, sim.round, sim.n)
-            self._circle(im, sim.x, sim.y, sim.r, c)
+            self._circle(im, sim.x, sim.y, sim.r, c, square=sim.square)
         d = ImageDraw.Draw(im)
         d.text((W // 2, 300), self.recipe.get("hook") or HOOKS[0], font=self.f_hook, fill=(240, 228, 205), anchor="mm")
-        d.text((W // 2, 1600), f"Circle {min(sim.round + 1, sim.n)}", font=self.f_count, fill=(150, 140, 120),
+        d.text((W // 2, 1600), f"{'Square' if sim.square else 'Circle'} {min(sim.round + 1, sim.n)}", font=self.f_count, fill=(150, 140, 120),
                anchor="mm")
         if sim.done_at is not None and sim.t - sim.done_at > 0.25:
             k = min(1.0, (sim.t - sim.done_at - 0.25) / 0.2)

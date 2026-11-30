@@ -1989,6 +1989,17 @@ sections below about those features describe the archived code.
   `BALLS_DROP_CYCLE` 20: ring fill 5, box 3, zen 3, overflow 2, press 2,
   shrink 2, gears / syringe / spikes 1. Next: ring fill variants (shapes,
   reverse, crash ending) so they don't read as one template.
+- **Planning run 30 Nov (square ring fill, hot start off):** the first
+  planning run read the 29 Nov report: hot-start videos (n=5) median 1.9k,
+  none over 4k, vs 10.2k for the same kinds without it (n=18, 9 over 10k),
+  so `BALLS_HOT_SHARE` is 0 (old recipes keep their field). Ring fill gets
+  variety for a daily series: 3 more `PALETTES` (rainbow, mono, neon) and
+  `recipe["shape"] = "square"` (`RingFillSim._move_square`: an
+  axis-aligned square in a square space, a wall hit flips that axis; the
+  painter draws rectangles; "Square N"; `SQUARE_HOOKS`). ~24 s, every seed
+  fills. Circle recipes are byte-identical (hash-checked on 3). The
+  fallback `BALLS_DROP_CYCLE` drops the squish machines (median 1.2k) and
+  `BALLS_DROP_DEBUT` is empty.
 - **Pause (28 Nov):** Dean thought the channel was soft-locked again
   and asked to stop posting until Monday: `BALLS_PAUSE_UNTIL` (Mon 30 Nov
   00:00 SA) makes `_balls_autopilot_tick` only run the daily learning
