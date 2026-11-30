@@ -1,5 +1,52 @@
 {
-  "made": "2026-11-29",
-  "notes": "Empty until Claude's first planning run (Mon 30 Nov 02:00 SA). Days with no planned slots fall back to the settings' times and BALLS_DROP_CYCLE.",
-  "slots": []
+  "made": "2026-11-30T02:10 SA",
+  "notes": [
+    "Week 48 plan (first Claude planning run). Goal: 1,000 subs by 31 Dec; side goal one video to 1M.",
+    "Every hit since 10 Nov is ring fill (3 of 3 over 15k, median 55k), a square box without hot start (5 of 12 over 10k), zen (3 of 6) or shrink. Squish machines (press/gears/syringe median 1.2k), sorting race, territory, maze race and comment fights (0 of 11 over 3k) are stopped.",
+    "Hot start is OFF from today: 5 hot-start videos median 1.9k vs 10.2k for the same kinds without it (n=18).",
+    "Ring fill becomes a daily series at 15:00 (the 15:00 slot holds 6 of the last 15 hits), with a new palette or the new square version each day so it doesn't look like one template.",
+    "Tests this week: the square ring fill (Tue), crash box back without hot start (Mon, Thu), zen + shrink without hot start.",
+    "Moonshot (Wed run) may add one slot a day; keep its slots."
+  ],
+  "slots": [
+    {"at": "2026-11-30T08:00", "format": "box", "hook": "How many balls until it freezes?",
+     "recipe": {"crash": true, "burst": false, "shape": "square", "hot_start": false},
+     "why": "crash box: 23.5k on 22 Nov without hot start; the hot-start one on 21 Nov got 1.6k"},
+    {"at": "2026-11-30T15:00", "format": "ringfill", "hook": "Can one circle fill them all?",
+     "recipe": {"palette": 4},
+     "why": "ring fill series day 1: 3 of 3 hits (55k, 58k, 16k); new rainbow palette"},
+    {"at": "2026-11-30T20:00", "format": "zen", "hook": "Only one of them gets out",
+     "recipe": {"hot_start": false},
+     "why": "zen without hot start: 10.6k / 10.7k / 13.5k; close to the 'Only one makes it out' hit title"},
+
+    {"at": "2026-12-01T08:00", "format": "shrink", "hook": "How big can one ball get?",
+     "recipe": {"hot_start": false},
+     "why": "shrink: median 7.8k, 59% stayed"},
+    {"at": "2026-12-01T15:00", "format": "ringfill", "hook": "Will it fill the whole square?",
+     "recipe": {"shape": "square", "palette": 6},
+     "why": "ring fill series day 2: TEST the new square version (same question, new shape)"},
+    {"at": "2026-12-01T20:00", "format": "box", "hook": "One ball out, three balls in",
+     "recipe": {"shape": "square", "hot_start": false},
+     "why": "square box that bursts at full; boxes without hot start: 5 of 12 over 10k"},
+
+    {"at": "2026-12-02T08:00", "format": "zen", "hook": "Which one finds the way out?",
+     "recipe": {"hot_start": false},
+     "why": "zen without hot start"},
+    {"at": "2026-12-02T15:00", "format": "ringfill", "hook": "The circle keeps filling itself",
+     "recipe": {"palette": 2},
+     "why": "ring fill series day 3: the classic circle, green-blue palette"},
+    {"at": "2026-12-02T20:00", "format": "box", "hook": "Every escape adds 3. Watch it fill",
+     "recipe": {"shape": "square", "hot_start": false},
+     "why": "box, the channel's most reliable kind"},
+
+    {"at": "2026-12-03T08:00", "format": "box", "hook": "How many balls can it take before it crashes?",
+     "recipe": {"crash": true, "burst": false, "shape": "square", "hot_start": false},
+     "why": "crash box follow-up (series)"},
+    {"at": "2026-12-03T15:00", "format": "ringfill", "hook": "Will it fill the circle this time?",
+     "recipe": {"palette": 0},
+     "why": "ring fill series day 4 (Thursday's run replans from here)"},
+    {"at": "2026-12-03T20:00", "format": "shrink", "hook": "Bigger every bounce until it can't move",
+     "recipe": {"hot_start": false},
+     "why": "shrink"}
+  ]
 }
