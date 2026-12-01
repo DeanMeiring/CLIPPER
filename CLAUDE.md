@@ -2187,6 +2187,10 @@ sections below about those features describe the archived code.
   with Dean, not built: our own checked photo library (3-5 per country
   from Pexels / Pixabay / Wikimedia with licences) to replace the live
   search; drone clips for #1.
+- No ties at #1 (1 Dec): the first new-look map, "Where is everyone
+  online?", had UAE / Saudi Arabia / Kuwait all at 100.0%. `fetch` now
+  raises TopicError when #1 and #2 show the same value, so the make tries
+  another topic (that one is skipped for 3 days).
 - First live fetch (1 Dec): life expectancy #1 Kuwait 84.6 (2024) -- the
   World Bank's (UN WPP) figure; Monaco / San Marino / Hong Kong are higher
   but outside the ranked set. Correct per the source, so allowed.
