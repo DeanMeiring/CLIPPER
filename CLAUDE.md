@@ -2187,6 +2187,19 @@ sections below about those features describe the archived code.
   with Dean, not built: our own checked photo library (3-5 per country
   from Pexels / Pixabay / Wikimedia with licences) to replace the live
   search; drone clips for #1.
+- **Daily stats report (1 Dec, kept apart from Dropvolve's):**
+  `Earth.report` once a day from the tick (`REPORT_EVERY_H` 20, retry after
+  3 h; needs only the Ranked Earth YouTube login) reads the channel's own
+  Analytics (`ball_learn.fetch_stats`, 60 days) and prints `[earth-report]
+  {json}` lines with one `run`: `summary` (channel subs / views, maps
+  posted, median views of maps 48 h+, best, made ahead, skipped topics),
+  one `topic` line per topic (median views), one `video` line per posted
+  map (views, stayed %, avg % watched, likes, comments, shares, top 3,
+  Instagram status), `end`. Saved to `_earth/report.json`; page box
+  "Daily stats report" (`POST /api/earth/report` makes it now, `GET`
+  downloads). **To read it:** Railway get-logs, filter "earth-report".
+  Claude's weekly Ranked Earth check-in (Saturdays 10:17 SA, this session)
+  uses it to pick and add topics.
 - No ties at #1 (1 Dec): the first new-look map, "Where is everyone
   online?", had UAE / Saudi Arabia / Kuwait all at 100.0%. `fetch` now
   raises TopicError when #1 and #2 show the same value, so the make tries
