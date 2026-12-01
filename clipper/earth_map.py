@@ -8,10 +8,18 @@ nothing here decides a ranking.
 CLI (the app runs it as a subprocess, like the ball videos):
     python -m clipper.earth_map spec.json out.mp4 [--progress]
 
-The world map is Natural Earth 1:110m (public domain), bundled as
-assets/earth/world110.json with Crimea drawn as part of Ukraine. Countries
-too small for that map (Singapore, Monaco, most island states) are drawn as
-dots at their capital.
+The world map is Natural Earth 1:50m (public domain), bundled as
+assets/earth/world50.json (coordinates rounded to 0.01°, islands under
+0.02 sq° dropped, Crimea drawn as part of Ukraine). Countries too small for
+that map are drawn as dots at their capital.
+
+Look (1 Dec, Dean found the first version "rough": a jumpy camera and a
+blocky map): the map is drawn at 4x and scaled down with filtering every
+frame, on a sub-pixel camera box, so edges are smooth and moves don't
+step. The camera no longer chases each new country (8-10 a second): it
+drifts slowly over the whole world while the map fills, the newest
+countries light up with a fading white outline instead, then it eases to
+each of the top 3 and back to the opening view, so the Short loops.
 """
 from __future__ import annotations
 
@@ -25,15 +33,18 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ASSETS = Path(__file__).parent / "assets"
-WORLD = ASSETS / "earth" / "world110.json"
+WORLD = ASSETS / "earth" / "world50.json"
 FONTS = ASSETS / "fonts"
 FFMPEG = "ffmpeg"
 
 W, H, FPS, SR = 1080, 1920, 30, 44100
-S = 2                                   # the map is drawn at 2x and reduced per frame
+S = 4                                   # the map is drawn at 4x and filtered down per frame
 MAP_W = W
-BOX_Y, BOX_H, ZOOM = 560, 760, 1.9      # where the map sits on the frame; zoom while filling
-PAD = 1200                              # sea above / below so the camera never crops past the layer
+BOX_Y, BOX_H = 560, 760                 # where the map sits on the frame
+PAD = 300 * S                           # sea above / below so the camera never crops past the layer
+FILL_ZOOM = 1.12                        # slow push-in while the map fills
+TOP_ZOOM = 1.7                          # on each of the top 3
+GLOW_S = 0.6                            # a new country's white outline fades over this long
 BG = (11, 16, 28)
 LAND = (52, 60, 78)
 EDGE = (20, 26, 40)
@@ -41,7 +52,7 @@ TXT = (240, 236, 226)
 MUTED = (150, 158, 176)
 GOLD = (255, 205, 80)
 RAMP = [(40, 90, 160), (40, 150, 170), (70, 190, 140), (190, 210, 80), (250, 170, 50), (240, 90, 60)]
-DOT_R = 7                               # map px (x S) for a country drawn as a dot
+DOT_R = 4                               # map px (x S) for a country drawn as a dot
 
 HOOK = 0.6                              # question only
 FILL = 19.0                             # all but the top 3, easing
@@ -98,8 +109,7 @@ def load_world():
     """[(iso, name, [polygon px lists])] -- outer rings only."""
     out = []
     for o in json.loads(WORLD.read_text()):
-        polys = [o["c"]] if o["g"] == "P" else o["c"]
-        out.append((o["iso"], o["n"], [[to_px(lon, lat) for lon, lat in p[0]] for p in polys]))
+        out.append((o["iso"], o["n"], [[to_px(lon, lat) for lon, lat in r] for r in o["r"]]))
     return out
 
 
@@ -131,6 +141,37 @@ def plan(spec):
         r["t"] = t
     others = [polys for iso, name, polys in load_world() if iso not in {r["iso"] for r in rows}]
     return rows, others
+
+
+LABEL_MIN = 0.22                        # the label under the map changes at most this often
+
+
+def _ease(u):
+    u = max(0.0, min(1.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def camera_keys(rows, lw, lh):
+    """(time, x, y, zoom) keyframes: the whole world, a slow push-in while
+    it fills, each of the top 3, then back to the opening view (loop)."""
+    n = len(rows)
+    cx, cy = lw / 2, lh / 2
+    keys = [(0.0, cx, cy, 1.0), (HOOK + 0.4, cx, cy, 1.0), (TOP3[0] - 1.0, cx, cy, FILL_ZOOM)]
+    for i, t in zip(range(n - 3, n), TOP3):
+        x, y = rows[i]["cxy"]
+        keys += [(t - 0.2, x, y, TOP_ZOOM), (t + 1.3, x, y, TOP_ZOOM)]
+    keys += [(END - 1.6, cx, cy, 1.0), (END, cx, cy, 1.0)]
+    return keys
+
+
+def camera_at(keys, t):
+    for (t0, x0, y0, z0), (t1, x1, y1, z1) in zip(keys, keys[1:]):
+        if t <= t1:
+            u = _ease((t - t0) / max(1e-6, t1 - t0))
+            # zoom moves in log space, so in and out feel the same speed
+            z = math.exp(math.log(z0) + (math.log(z1) - math.log(z0)) * u)
+            return x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z
+    return keys[-1][1:]
 
 
 def silhouette(r, box):
@@ -216,10 +257,11 @@ def render(spec, out_path, progress=None):
                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                            "-pix_fmt", "yuv420p", out_path + ".v.mp4"], stdin=subprocess.PIPE)
     events = []
-    cam = {"z": 1.0, "x": layer.width / 2, "y": layer.height / 2}
+    keys = camera_keys(rows, layer.width, layer.height)
     filled = 0
     total = int(END * FPS)
     sil_cache = {}
+    shown_label = [None, -1.0]          # (row index, since): a label stays up >= LABEL_MIN s
     for fr in range(total):
         t = fr / FPS
         while filled < N and rows[filled]["t"] <= t:
@@ -232,29 +274,45 @@ def render(spec, out_path, progress=None):
                 events.append((r["t"], "tick", filled / N))
             filled += 1
         frame = Image.new("RGB", (W, H), BG)
-        cur_i = max(0, filled - 1)
-        want_z = 1.0 if (t < HOOK + 0.4 or filled >= N - 3) else ZOOM
-        tx, ty = rows[cur_i]["cxy"] if want_z > 1 else (layer.width / 2, layer.height / 2)
-        cam["z"] += (want_z - cam["z"]) * 0.08
-        cam["x"] += (tx - cam["x"]) * 0.10
-        cam["y"] += (ty - cam["y"]) * 0.10
-        vw = layer.width / cam["z"]
+        cx, cy, z = camera_at(keys, t)
+        vw = layer.width / z
         vh = vw * BOX_H / W
-        x0 = min(max(cam["x"] - vw / 2, 0), layer.width - vw)
-        y0 = cam["y"] - vh / 2
-        view = layer.crop((int(x0), int(y0), int(x0 + vw), int(y0 + vh))).resize((W, BOX_H), Image.BILINEAR)
+        x0 = min(max(cx - vw / 2, 0), layer.width - vw)
+        y0 = cy - vh / 2
+        view = layer.resize((W, BOX_H), Image.BILINEAR, box=(x0, y0, x0 + vw, y0 + vh), reducing_gap=2.0)
         frame.paste(view, (0, BOX_Y))
+        sx, sy = W / vw, BOX_H / vh
+
+        def scr(x, y):
+            return ((x - x0) * sx, BOX_Y + (y - y0) * sy)
         d = ImageDraw.Draw(frame)
+        for i in range(max(0, filled - 6), min(filled, N - 3)):      # the newest countries light up
+            age = t - rows[i]["t"]
+            if age >= GLOW_S:
+                continue
+            k = 1 - age / GLOW_S
+            col = tuple(int(rows[i]["c"][j] + (255 - rows[i]["c"][j]) * k) for j in range(3))
+            if rows[i]["polys"]:
+                for poly in rows[i]["polys"]:
+                    if len(poly) > 2:
+                        pts = [scr(x, y) for x, y in poly]
+                        d.line(pts + [pts[0]], fill=col, width=3, joint="curve")
+            else:
+                mx, my = scr(*rows[i]["dot"])
+                rr = 6 + 14 * (1 - k)
+                d.ellipse([mx - rr, my - rr, mx + rr, my + rr], outline=col, width=3)
         for i in [i for i in range(N - 3, N) if rows[i]["t"] <= t]:     # pulse rings on the top 3
             age = t - rows[i]["t"]
-            mx = (rows[i]["cxy"][0] - x0) * W / vw
-            my = BOX_Y + (rows[i]["cxy"][1] - y0) * BOX_H / vh
+            mx, my = scr(*rows[i]["cxy"])
             rr = 14 + 10 * (1 + math.sin(age * 6))
             d.ellipse([mx - rr, my - rr, mx + rr, my + rr], outline=GOLD if i == N - 1 else TXT, width=5)
         centered(d, 250, spec["q1"], f_q1, TXT)
         centered(d, 360, spec["q2"], f_q2, GOLD)
         centered(d, 450, sub, f_sub, MUTED)
-        cur = filled - 1
+        newest = filled - 1
+        if 0 <= newest < N - 3 and shown_label[0] != newest and t - shown_label[1] >= LABEL_MIN:
+            shown_label[:] = [newest, t]
+        cur = shown_label[0] if shown_label[0] is not None and filled <= N - 3 else -1
         if 0 <= cur < N - 3:
             r = rows[cur]
             label = f"#{r['rank']}  {r['name']}  {r['label']}"

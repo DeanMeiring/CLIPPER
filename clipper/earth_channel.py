@@ -249,6 +249,28 @@ class Earth:
     def _alert(self, title: str, msg: str, key: str = ALERT_KEY) -> None:
         ball_alerts.send(self.alert_file, key, title, msg)
 
+    def _check_missed(self, now: datetime.datetime, s: dict) -> None:
+        """Dean (1 Dec): notify when this channel couldn't post. Today's
+        slot 1-6 h gone with nothing public on YouTube near it, or a map
+        public for over 4 h that isn't on Instagram yet."""
+        slot = self._slot_dt(now.date())
+        late = now - slot
+        if datetime.timedelta(hours=1) <= late <= datetime.timedelta(hours=6):
+            near = [v for v in self.videos() if (v.get("youtube") or {}).get("public_at")
+                    and abs(v["youtube"]["public_at"] - slot.timestamp()) < 3 * 3600]
+            if not near:
+                self._alert("Ranked Earth didn't post on YouTube",
+                            f"Nothing went up for the {slot:%H:%M} slot today. Check /ranked-earth.",
+                            f"earth-missed-{slot:%Y%m%d}")
+        if s.get("instagram", True) and self.ig_url:
+            for v in self.videos():
+                pub = (v.get("youtube") or {}).get("public_at") or 0
+                if 4 * 3600 < time.time() - pub < 24 * 3600 and (v.get("instagram") or {}).get("status") != "posted":
+                    why = (v.get("instagram") or {}).get("error") or "it hasn't been posted"
+                    self._alert("Ranked Earth didn't post on Instagram",
+                                f"\"{v['title']}\" is on YouTube but not on Instagram: {why[:200]}",
+                                f"earth-ig-missed-{v['id']}")
+
     def post_instagram(self, vid: str) -> None:
         """Post one map as a Reel (blocks while Instagram processes it, up
         to ~10 min). The result lands in the video's ``instagram`` field."""
@@ -276,6 +298,12 @@ class Earth:
             return
         try:
             self._tick_inner(reason)
+        except Exception:
+            traceback.print_exc()
+        try:            # after posting, so a map that just went up doesn't count as missed
+            s = self.settings()
+            if s.get("autopilot"):
+                self._check_missed(datetime.datetime.now(_tz()), s)
         except Exception:
             traceback.print_exc()
         finally:
