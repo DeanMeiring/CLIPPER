@@ -108,7 +108,9 @@ _ART_NOTES = {
 _CRASH_NOTE = ("This is the 'until it crashes' version: as the box fills, an FPS counter drops and the "
                "picture stutters on purpose, and at the end the frame freezes, glitches and a fake "
                "'Not responding' box with 'CRASHED AT N BALLS' covers it. That crash ending is the point "
-               "of the video, not a broken render; the last frame here is from just before the crash.")
+               "of the video, not a broken render; the last frame here is from just before the crash, so it "
+               "shows the lag (low FPS, 'LAGGING...') but NOT the crash box yet. Never count a missing crash "
+               "box or 'CRASHED AT' text as a problem.")
 
 
 _BURST_NOTE = ("This box bursts when it is full on purpose: the walls break into flying pieces, the balls "

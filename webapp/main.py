@@ -2761,8 +2761,11 @@ def _balls_autopilot_tick(reason: str = "loop") -> dict:
         # day's uploads; now a video costs an upload only when it posts. The
         # Railway waker wakes the app a few minutes after each slot.
         yt_ok = _youtube_token_stores[BALLS_PROFILE].is_connected()
-        if not yt_ok and any((v.get("options") or {}).get("slot") and not v.get("youtube")
-                             and (v.get("options") or {}).get("slot") <= _slot_key(now) for v in _balls.videos()):
+        # only a video that should be posting right now (slot passed, under 3 h ago)
+        due_from = _slot_key(now - datetime.timedelta(hours=3))
+        if not yt_ok and any((v.get("options") or {}).get("slot") and not v.get("youtube") and not v.get("hidden")
+                             and due_from <= (v.get("options") or {}).get("slot") <= _slot_key(now)
+                             for v in _balls.videos()):
             _balls_alert("youtube-disconnected", "Dropvolve: YouTube is disconnected",
                          "Videos can't post. Open /ball-evolution and press Connect YouTube.")
         if yt_ok:
