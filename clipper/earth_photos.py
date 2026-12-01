@@ -17,6 +17,10 @@ from typing import Callable, Dict, List, Optional
 API = "https://pixabay.com/api/"
 PEOPLE = {"woman", "man", "girl", "boy", "people", "person", "child", "children", "kid", "portrait",
           "model", "face", "lady", "baby", "couple", "family", "men", "women", "selfie"}
+# indoor / close-up shots say nothing about the place (Kuwait got a meeting room, 1 Dec)
+INDOOR = {"room", "meeting room", "office", "interior", "indoor", "conference", "desk", "kitchen", "bedroom",
+          "living room", "hotel room", "restaurant", "food", "dish", "meal", "drink", "coffee", "computer",
+          "laptop", "business", "workplace", "money", "banknote", "coin", "passport", "flag", "map", "document"}
 # Pixabay search words for names that read differently in English tags
 ALIAS = {"United States": "usa", "United Kingdom": "england", "UAE": "dubai", "DR Congo": "congo",
          "Ivory Coast": "ivory coast", "South Korea": "korea", "North Korea": "pyongyang",
@@ -35,7 +39,7 @@ def _words(*names: str) -> List[str]:
 def ok_hit(hit: dict, words: List[str]) -> bool:
     tags = [t.strip().lower() for t in (hit.get("tags") or "").split(",")]
     joined = " , ".join(tags)
-    if any(t in PEOPLE for t in tags):
+    if any(t in PEOPLE or t in INDOOR for t in tags):
         return False
     return any(w in joined for w in words) and bool(hit.get("largeImageURL"))
 
