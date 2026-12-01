@@ -2159,12 +2159,15 @@ sections below about those features describe the archived code.
   the first Page that isn't another account's handle -- so one login that
   shares both Pages can serve both. The earth tick posts a map as a Reel once
   it's public on YouTube (within 12 h, setting `instagram`, default on); the
-  app sleeps, so that happens at the next wake after the 17:00 slot (20:05
-  waker). ntfy on an Instagram disconnect / failed Reel, and (Dean, 1 Dec:
+  app sleeps, so that happens at the next wake after the slot. First day
+  (1 Dec) the Reel waited for the 20:05 wake-up and Dean saw no Reel and no
+  alert, so the waker cron now also runs at 15:05 UTC = **17:05 SA**
+  (`5 6,7,8,13,15,18 * * *`). **Planning runs that rewrite the waker cron
+  must keep 15 UTC** (or 5 min after whatever the Ranked Earth slot is). ntfy on an Instagram disconnect / failed Reel, and (Dean, 1 Dec:
   "notify me if it could not post to insta or youtube for this channel")
   `_check_missed` after every tick with posting on: today's slot 1-6 h
-  gone with nothing public on YouTube near it, or a map public 4-24 h
-  that isn't on Instagram.
+  gone with nothing public on YouTube near it, or a map public 2.5-24 h
+  (`IG_LATE_H`) that isn't on Instagram.
 - **v3 look + satellite (1 Dec):** Dean asked for better visuals and
   "actual visuals of the place". Layout (`earth_map.render`): gradient
   backdrop, "RANKED EARTH" pill, two-tone question, the map in a rounded
