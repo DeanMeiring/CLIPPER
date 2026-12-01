@@ -2135,9 +2135,16 @@ sections below about those features describe the archived code.
   fetch logs `[earth] <topic>: <code>, N countries, years, top 5: ...` --
   read it to sanity-check numbers. Title = the question + 🌍; the
   description never names the #1 and credits World Bank + Natural Earth.
-- Map: Natural Earth 1:110m (public domain), bundled stripped as
-  `assets/earth/world110.json`; Crimea moved from Russia to Ukraine there
-  (NE draws it as Russia). Taiwan / W. Sahara stay grey (no WB data).
+- Map: Natural Earth 1:50m (public domain), bundled stripped as
+  `assets/earth/world50.json` (1.3 MB: 0.01° coords, islands < 0.02 sq°
+  dropped); Crimea moved from Russia to Ukraine there (NE draws it as
+  Russia). Dean found the first version "rough" (jumpy camera, blocky
+  110m map): now drawn at 4x (`S`) and filtered down each frame on a
+  sub-pixel camera box; the camera no longer chases each new country, it
+  drifts over the world (`FILL_ZOOM`), new countries flash a white outline
+  (`GLOW_S`), then eased moves to each top 3 (`TOP_ZOOM`) and back to the
+  opening view for the loop (`camera_keys`); the label changes at most
+  every `LABEL_MIN` 0.22 s. ~70 s CPU a Short (was ~35). Taiwan / W. Sahara stay grey (no WB data).
   Countries too small for the map are dots at their capital (WB coords).
 - Autopilot: one map a day at `settings["slot"]` (default 17:00 SA). The
   next map is made ahead (one waits at a time, even with posting off) and
@@ -2153,7 +2160,11 @@ sections below about those features describe the archived code.
   shares both Pages can serve both. The earth tick posts a map as a Reel once
   it's public on YouTube (within 12 h, setting `instagram`, default on); the
   app sleeps, so that happens at the next wake after the 17:00 slot (20:05
-  waker). ntfy on an Instagram disconnect / failed Reel.
+  waker). ntfy on an Instagram disconnect / failed Reel, and (Dean, 1 Dec:
+  "notify me if it could not post to insta or youtube for this channel")
+  `_check_missed` after every tick with posting on: today's slot 1-6 h
+  gone with nothing public on YouTube near it, or a map public 4-24 h
+  that isn't on Instagram.
 - First live fetch (1 Dec): life expectancy #1 Kuwait 84.6 (2024) -- the
   World Bank's (UN WPP) figure; Monaco / San Marino / Hong Kong are higher
   but outside the ranked set. Correct per the source, so allowed.
