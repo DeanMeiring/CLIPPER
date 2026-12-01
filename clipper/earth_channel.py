@@ -43,6 +43,7 @@ REPORT_EVERY_H = 20     # the daily stats report ([earth-report] log lines + rep
 REPORT_RETRY_H = 3
 REPORT_DAYS = 60
 IG_WINDOW_H = 12        # a map public on YouTube this recently still goes to Instagram
+IG_LATE_H = 2.5         # ...and not on Instagram this long after = ntfy (the 20:05 wake-up is 3 h after 17:00)
 
 
 def _tz():
@@ -260,7 +261,7 @@ class Earth:
     def _check_missed(self, now: datetime.datetime, s: dict) -> None:
         """Dean (1 Dec): notify when this channel couldn't post. Today's
         slot 1-6 h gone with nothing public on YouTube near it, or a map
-        public for over 4 h that isn't on Instagram yet."""
+        public for over IG_LATE_H that isn't on Instagram yet."""
         slot = self._slot_dt(now.date())
         late = now - slot
         if datetime.timedelta(hours=1) <= late <= datetime.timedelta(hours=6):
@@ -273,7 +274,7 @@ class Earth:
         if s.get("instagram", True) and self.ig_url:
             for v in self.videos():
                 pub = (v.get("youtube") or {}).get("public_at") or 0
-                if 4 * 3600 < time.time() - pub < 24 * 3600 and (v.get("instagram") or {}).get("status") != "posted":
+                if IG_LATE_H * 3600 < time.time() - pub < 24 * 3600 and (v.get("instagram") or {}).get("status") != "posted":
                     why = (v.get("instagram") or {}).get("error") or "it hasn't been posted"
                     self._alert("Ranked Earth didn't post on Instagram",
                                 f"\"{v['title']}\" is on YouTube but not on Instagram: {why[:200]}",
