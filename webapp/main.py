@@ -2999,6 +2999,26 @@ def earth_delete(vid: str) -> dict:
     return {"ok": True}
 
 
+@protected.get("/api/earth/report")
+def earth_report_file() -> FileResponse:
+    p = BASE_DIR / "_earth" / "report.json"
+    if not p.is_file():
+        raise HTTPException(404, "No report yet: it's made once a day while the channel is connected.")
+    return FileResponse(p, media_type="application/json", filename="ranked_earth_report.json")
+
+
+@protected.post("/api/earth/report")
+def earth_report_now() -> dict:
+    try:
+        rep = _earth.report()
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+    except Exception as e:
+        raise HTTPException(502, f"The report failed: {str(e)[:200]}")
+    _earth._set_state(lambda st: st.update(report_at=time.time()))
+    return {"ok": True, "run": rep["run"], "lines": len(rep["lines"])}
+
+
 @protected.get("/api/earth/videos/{vid}/video.mp4")
 def earth_video(vid: str) -> FileResponse:
     if not re.fullmatch(r"[0-9a-f-]+", vid) or not _earth.mp4(vid).is_file():
@@ -4425,6 +4445,12 @@ __NAV_LINKS__
     <h3>Maps</h3>
     <div id="vids"></div>
   </div>
+  <div class="section">
+    <h3>Daily stats report</h3>
+    <p class="hint">Made once a day from this channel's own YouTube numbers (kept apart from Dropvolve's).</p>
+    <div class="actions"><button class="secondary" id="repBtn">📊 Make it now</button>
+      <a href="/api/earth/report" target="_blank">⬇ Download the latest</a></div>
+  </div>
   <p class="hint">Data: World Bank World Development Indicators (CC BY 4.0). Map: Natural Earth (public domain).
     Ranked: UN member states with over 500,000 people.</p>
 </div>
@@ -4533,6 +4559,12 @@ async function load() {
 }
 $('saveBtn').onclick = () => act('/api/earth/settings', 'POST', $('saveBtn'), {autopilot: $('auto').checked, instagram: $('autoig').checked, slot: $('slot').value.trim()});
 $('makeBtn').onclick = () => act('/api/earth/make', 'POST', $('makeBtn'), {topic: $('topic').value});
+$('repBtn').onclick = async () => {
+  $('repBtn').disabled = true;
+  try { const r = await api('/api/earth/report', {method: 'POST'}); alert('Report made (' + r.lines + ' lines).'); }
+  catch (e) { alert(e.message); }
+  $('repBtn').disabled = false;
+};
 load(); setInterval(load, 5000);
 </script>
 </body>

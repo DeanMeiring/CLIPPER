@@ -39,6 +39,9 @@ LATE_H = 3              # a slot that passed less than this ago still posts, pub
 MAKE_TIMEOUT = 15 * 60
 ALERT_KEY = "earth-youtube"
 IG_ALERT_KEY = "earth-instagram"
+REPORT_EVERY_H = 20     # the daily stats report ([earth-report] log lines + report.json)
+REPORT_RETRY_H = 3
+REPORT_DAYS = 60
 IG_WINDOW_H = 12        # a map public on YouTube this recently still goes to Instagram
 
 
@@ -297,6 +300,66 @@ class Earth:
             self.log(f"[earth] Instagram post of {vid} failed: {msg}")
             self._alert("Ranked Earth: Instagram post failed", msg, IG_ALERT_KEY)
 
+    # ---- the daily stats report --------------------------------------------
+    def report(self, http=None) -> dict:
+        """Ranked Earth's own numbers, kept apart from Dropvolve's report:
+        per map (views, stayed to watch, average % watched, likes, comments,
+        shares), per topic, and the channel's totals. Printed as
+        ``[earth-report] {json}`` lines (all with the same ``run``) and saved
+        to ``_earth/report.json``. Claude's weekly check-in reads it."""
+        import requests
+        import statistics
+        from clipper import ball_learn, youtube_analytics
+        http = http or requests
+        token = self.token_store.get_valid_access_token()
+        if not token:
+            raise PermissionError("Ranked Earth's YouTube isn't connected")
+        own = youtube_analytics.get_own_channel(token) or {}
+        if not own.get("id"):
+            raise RuntimeError("no channel on the Ranked Earth login")
+        stats = ball_learn.fetch_stats(token, own["id"], days=REPORT_DAYS, http=http)
+        run = datetime.datetime.now(_tz()).strftime("%Y-%m-%dT%H:%M")
+        now = time.time()
+        lines = []
+        for v in self.videos():
+            yt = v.get("youtube") or {}
+            if not yt.get("video_id") or (yt.get("public_at") or 0) > now:
+                continue
+            st = stats.get(yt["video_id"]) or {}
+            views = st.get("views", 0.0)
+            lines.append({"type": "video", "run": run, "id": v["id"], "video_id": yt["video_id"], "topic": v["topic"],
+                          "title": v.get("title"), "posted": datetime.datetime.fromtimestamp(yt["public_at"], _tz())
+                          .strftime("%Y-%m-%d %H:%M"), "age_h": round((now - yt["public_at"]) / 3600, 1),
+                          "views": int(views), "stayed_pct": round(100 * st["engaged_views"] / views, 1)
+                          if views and "engaged_views" in st else None,
+                          "avg_pct_watched": round(st.get("avg_pct", 0), 1) if st else None,
+                          "likes": int(st.get("likes", 0)), "comments": int(st.get("comments", 0)),
+                          "shares": int(st.get("shares", 0)), "top3": v.get("top3"),
+                          "instagram": (v.get("instagram") or {}).get("status")})
+        lines.sort(key=lambda x: x["posted"])
+        topics = {}
+        for x in lines:
+            topics.setdefault(x["topic"], []).append(x["views"])
+        topic_lines = [{"type": "topic", "run": run, "topic": t, "videos": len(vs), "median_views": int(statistics.median(vs))}
+                       for t, vs in sorted(topics.items(), key=lambda kv: -statistics.median(kv[1]))]
+        views = [x["views"] for x in lines if x["age_h"] >= 48]
+        best = max(lines, key=lambda x: x["views"]) if lines else None
+        summary = {"type": "summary", "run": run, "channel": {k: own.get(k) for k in ("title", "subscribers", "total_views", "videos")},
+                   "maps_posted": len(lines), "median_views_48h_plus": int(statistics.median(views)) if views else None,
+                   "best": {"title": best["title"], "views": best["views"]} if best else None,
+                   "made_ahead": [v["topic"] for v in self.videos() if v.get("status") in ("ready", "scheduled")],
+                   "skipped_topics": sorted((self.state().get("failed") or {}).keys())}
+        out = [summary] + topic_lines + lines + [{"type": "end", "run": run}]
+        for x in out:
+            print("[earth-report] " + json.dumps(x, ensure_ascii=False), flush=True)
+        self._write(self.root / "report.json", {"run": run, "lines": out})
+        return {"run": run, "lines": out}
+
+    def _report_due(self) -> bool:
+        st = self.state()
+        last, tried = st.get("report_at", 0), st.get("report_try", 0)
+        return time.time() - last > REPORT_EVERY_H * 3600 and time.time() - tried > REPORT_RETRY_H * 3600
+
     # ---- the tick ---------------------------------------------------------
     def tick(self, reason: str = "loop") -> None:
         if not self._tick.acquire(blocking=False):
@@ -305,6 +368,13 @@ class Earth:
             self._tick_inner(reason)
         except Exception:
             traceback.print_exc()
+        try:            # the daily stats report (needs only the YouTube login)
+            if self.token_store.is_connected() and self._report_due():
+                self._set_state(lambda st: st.update(report_try=time.time()))
+                self.report()
+                self._set_state(lambda st: st.update(report_at=time.time()))
+        except Exception as e:
+            self.log(f"[earth] report failed: {str(e)[:200]}")
         try:            # after posting, so a map that just went up doesn't count as missed
             s = self.settings()
             if s.get("autopilot"):
