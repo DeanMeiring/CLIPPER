@@ -32,6 +32,8 @@ from pydantic import BaseModel
 
 from clipper import ball_songs
 from clipper import ball_alerts
+from clipper import earth_channel
+from clipper import earth_topics
 from clipper import ball_channel
 from clipper import ball_learn
 from clipper import ball_crowd
@@ -108,6 +110,9 @@ EXTRA_YOUTUBE_ACCOUNTS: dict = {
     # Ball Evolution physics Shorts (clipper/ball_evolution.py), /ball-evolution
     "balls": {"label": "Ball Evolution", "token_file": "_youtube_oauth_token_balls.json",
               "page_path": "/ball-evolution"},
+    # Ranked Earth map Shorts (clipper/earth_channel.py), /ranked-earth
+    "earth": {"label": "Ranked Earth", "token_file": "_youtube_oauth_token_earth.json",
+              "page_path": "/ranked-earth"},
 }
 
 
@@ -2889,6 +2894,95 @@ threading.Thread(target=_balls_seed_starters, name="ball-starter-packs", daemon=
 threading.Thread(target=ball_alerts.setup_test, args=(_balls_alert_file,), name="ntfy-test", daemon=True).start()
 
 
+# ---- Ranked Earth (1 Dec 2026): "every country ranked" map Shorts --------
+# Its own channel, store (BASE_DIR/_earth), lock and thread, so nothing here
+# can hold up or break the ball autopilot. See clipper/earth_channel.py.
+_earth = earth_channel.Earth(
+    BASE_DIR / "_earth", _youtube_token_stores["earth"],
+    lambda: [st for k, st in _youtube_token_stores.items() if k != "earth"])
+
+
+def _earth_tick_thread(reason: str) -> None:
+    threading.Thread(target=_earth.tick, args=(reason,), name="earth-tick", daemon=True).start()
+
+
+earth_channel.start_loop(_earth)
+
+
+@protected.get("/ranked-earth", response_class=HTMLResponse)
+def ranked_earth_page() -> str:
+    return EARTH_HTML.replace("__NAV_LINKS__", _nav_links("/ranked-earth"))
+
+
+@protected.get("/api/earth")
+def earth_state() -> dict:
+    tok = _youtube_token_stores["earth"].load() or {}
+    vids = [v for v in _earth.videos() if not v.get("hidden")][:30]
+    for v in vids:
+        v["has_mp4"] = _earth.mp4(v["id"]).is_file()
+    return {"connected": _youtube_token_stores["earth"].is_connected(), "channel": tok.get("channel"),
+            "settings": _earth.settings(), "making": _earth.making, "videos": vids,
+            "topics": [{"id": t["id"], "title": t["title"]} for t in earth_topics.TOPICS],
+            "failed": _earth.state().get("failed") or {}}
+
+
+@protected.post("/api/earth/settings")
+def earth_settings(body: dict) -> dict:
+    try:
+        s = _earth.save_settings(body or {})
+    except (ValueError, TypeError):
+        raise HTTPException(400, "Time must look like 17:00.")
+    _earth_tick_thread("settings")
+    return s
+
+
+@protected.post("/api/earth/make")
+def earth_make(body: dict) -> dict:
+    topic = (body or {}).get("topic") or None
+    if topic and topic not in earth_topics.BY_ID:
+        raise HTTPException(400, "unknown topic")
+    if _earth.making:
+        raise HTTPException(409, "A map is being made right now.")
+
+    def run():
+        try:
+            _earth.make(topic)
+        except Exception as e:
+            print(f"[earth] make failed: {e}")
+    threading.Thread(target=run, name="earth-make", daemon=True).start()
+    return {"ok": True}
+
+
+@protected.post("/api/earth/videos/{vid}/post")
+def earth_post(vid: str, now: bool = False) -> dict:
+    try:
+        return _earth.upload(vid, scheduled=not now)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    except PermissionError as e:
+        raise HTTPException(409, str(e))
+    except (youtube_upload.UploadError, RuntimeError) as e:
+        raise HTTPException(502, str(e))
+
+
+@protected.delete("/api/earth/videos/{vid}")
+def earth_delete(vid: str) -> dict:
+    """Hides it (a posted one stays on YouTube); its mp4 goes."""
+    try:
+        _earth.update(vid, lambda v: v.update(hidden=True))
+    except KeyError:
+        raise HTTPException(404, "not found")
+    _earth.mp4(vid).unlink(missing_ok=True)
+    return {"ok": True}
+
+
+@protected.get("/api/earth/videos/{vid}/video.mp4")
+def earth_video(vid: str) -> FileResponse:
+    if not re.fullmatch(r"[0-9a-f-]+", vid) or not _earth.mp4(vid).is_file():
+        raise HTTPException(404, "not found")
+    return FileResponse(_earth.mp4(vid), media_type="video/mp4")
+
+
 # Public on purpose (no app password): the cron waker calls it. The key is
 # the AUTOPILOT_KEY variable; without it set, this route doesn't exist.
 @app.get("/autopilot/tick")
@@ -2898,6 +2992,7 @@ def autopilot_tick(key: str = "") -> dict:
         raise HTTPException(404, "not found")
     _balls_start_autopilot_loop()
     threading.Thread(target=_balls_autopilot_tick, args=("waker",), daemon=True).start()
+    _earth_tick_thread("waker")
     return {"ok": True}
 
 
@@ -3174,7 +3269,7 @@ app.include_router(protected)
 def _nav_links(active_path: str) -> str:
     """The shared topnav, repeated on every page -- active_path marks which
     link (by href) gets the highlighted style."""
-    links = [("Ball Evolution", "/ball-evolution")]
+    links = [("Ball Evolution", "/ball-evolution"), ("Ranked Earth", "/ranked-earth")]
 
     def _link(label: str, href: str) -> str:
         active_attr = ' class="active"' if href == active_path else ""
@@ -4248,3 +4343,153 @@ loadSongs().catch(() => {});
 </html>
 """.replace("__CSS__", _SIMPLE_PAGE_CSS)
 
+
+
+EARTH_HTML = """<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clipper — Ranked Earth</title>
+<style>
+__CSS__
+  .vid { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .vid video { width: 100%; max-width: 240px; border-radius: 10px; display: block; margin-top: 8px; background: #000; }
+  .vid .meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .chip { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    border: 1px solid var(--border); margin-right: 4px; }
+  .chip.ok { color: var(--ok); border-color: var(--ok); }
+  .chip.warn { color: var(--warn); border-color: var(--warn); }
+  .bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0; }
+  .row2 { display: flex; gap: 10px; flex-wrap: wrap; } .row2 > div { flex: 1 1 160px; }
+</style>
+</head>
+<body>
+<div class="page">
+__NAV_LINKS__
+<div class="card">
+  <div class="brand"><span class="logo">🌍</span><h1>Ranked Earth</h1></div>
+  <p class="subtitle">One "every country ranked" map Short a day, from World Bank data.</p>
+
+  <div class="section" style="margin-top:0;border:0;padding-top:0">
+    <h3>YouTube</h3>
+    <div id="conn" class="status">Loading…</div>
+  </div>
+
+  <div class="section">
+    <h3>Autopilot</h3>
+    <label class="tick"><input type="checkbox" id="auto"> <span>Post one map a day by itself</span></label>
+    <div class="row2">
+      <div><label for="slot">Posting time (SA)</label><input id="slot" type="text" inputmode="numeric" placeholder="17:00"></div>
+    </div>
+    <div class="actions"><button class="secondary" id="saveBtn">Save</button></div>
+    <p class="hint">The next map is made ahead of time. About a day before its time it's uploaded to YouTube as
+      scheduled, so YouTube posts it even while this app sleeps.</p>
+  </div>
+
+  <div class="section">
+    <h3>Make a map now</h3>
+    <select id="topic"><option value="">Auto (the topic made longest ago)</option></select>
+    <div class="actions"><button id="makeBtn">🌍 Make it</button></div>
+    <div id="making"></div>
+  </div>
+
+  <div class="section">
+    <h3>Maps</h3>
+    <div id="vids"></div>
+  </div>
+  <p class="hint">Data: World Bank World Development Indicators (CC BY 4.0). Map: Natural Earth (public domain).
+    Ranked: UN member states with over 500,000 people.</p>
+</div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+async function api(url, opts) {
+  const r = await fetch(url, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || ('Error ' + r.status));
+  return j;
+}
+let topicsShown = false;
+function when(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false});
+}
+function render(s) {
+  const conn = $('conn'); conn.textContent = '';
+  if (s.connected) {
+    conn.className = 'status ok';
+    const ch = s.channel || {};
+    conn.appendChild(el('span', '', ch.none ? '⚠️ Connected, but that Google account has no YouTube channel. ' :
+      ('✅ Connected: ' + (ch.title || 'channel') + ' ')));
+    const a = el('a', '', '🔄 Reconnect'); a.href = '/auth/youtube/login?profile=earth'; a.target = '_blank'; conn.appendChild(a);
+  } else {
+    conn.className = 'status bad';
+    conn.appendChild(el('span', '', 'Not connected. '));
+    const a = el('a', '', '🔗 Connect the Ranked Earth channel'); a.href = '/auth/youtube/login?profile=earth'; a.target = '_blank';
+    conn.appendChild(a);
+  }
+  if (document.activeElement !== $('slot')) $('slot').value = s.settings.slot;
+  $('auto').checked = !!s.settings.autopilot;
+  if (!topicsShown) {
+    for (const t of s.topics) { const o = el('option', '', t.title); o.value = t.id; $('topic').appendChild(o); }
+    topicsShown = true;
+  }
+  const mk = $('making'); mk.textContent = '';
+  $('makeBtn').disabled = !!s.making;
+  if (s.making) {
+    mk.appendChild(el('div', 'hint', 'Making ' + s.making.topic + '…'));
+    const b = el('div', 'bar'); const f = el('div'); f.style.width = Math.round((s.making.progress || 0) * 100) + '%';
+    b.appendChild(f); mk.appendChild(b);
+  }
+  const box = $('vids'); box.textContent = '';
+  if (!s.videos.length) box.appendChild(el('p', 'hint', 'No maps yet.'));
+  for (const v of s.videos) {
+    const c = el('div', 'vid');
+    const st = {making: ['warn', 'making'], ready: ['', 'ready'], uploading: ['warn', 'uploading'],
+      scheduled: ['ok', 'scheduled'], posted: ['ok', 'posted'], error: ['warn', 'error']}[v.status] || ['', v.status];
+    const head = el('div'); head.appendChild(el('span', 'chip ' + st[0], st[1])); head.appendChild(el('b', '', v.title));
+    c.appendChild(head);
+    c.appendChild(el('div', 'meta', 'For ' + when(v.slot) + (v.countries ? ' · ' + v.countries + ' countries' : '') +
+      (v.years ? ' · data ' + v.years.join('–') : '') + (v.top3 ? ' · top 3: ' + v.top3.join(', ') : '')));
+    if (v.error) c.appendChild(el('div', 'meta', '⚠️ ' + v.error));
+    if (v.youtube && v.youtube.url) { const a = el('a', '', '▶ On YouTube'); a.href = v.youtube.url; a.target = '_blank'; c.appendChild(a); }
+    if (v.has_mp4 && v.status !== 'making') {
+      const vd = el('video'); vd.controls = true; vd.preload = 'none'; vd.src = '/api/earth/videos/' + v.id + '/video.mp4'; c.appendChild(vd);
+    }
+    const acts = el('div', 'actions');
+    if (v.status === 'ready') {
+      const b1 = el('button', '', '📅 Schedule for ' + when(v.slot));
+      b1.onclick = () => act('/api/earth/videos/' + v.id + '/post', 'POST', b1);
+      const b2 = el('button', 'secondary', '🚀 Post now');
+      b2.onclick = () => { if (confirm('Post this map right now?')) act('/api/earth/videos/' + v.id + '/post?now=true', 'POST', b2); };
+      acts.appendChild(b1); acts.appendChild(b2);
+    }
+    if (v.status !== 'making' && v.status !== 'uploading') {
+      const d = el('button', 'danger-link', '🗑 Remove');
+      d.onclick = () => { if (confirm(v.youtube ? 'Remove from this list? It stays on YouTube.' : 'Delete this map?')) act('/api/earth/videos/' + v.id, 'DELETE', d); };
+      acts.appendChild(d);
+    }
+    c.appendChild(acts);
+    box.appendChild(c);
+  }
+}
+async function act(url, method, btn, body) {
+  if (btn) btn.disabled = true;
+  try { await api(url, {method, headers: {'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined}); }
+  catch (e) { alert(e.message); }
+  if (btn) btn.disabled = false;
+  load();
+}
+async function load() {
+  try { render(await api('/api/earth')); } catch (e) { $('conn').textContent = e.message; }
+}
+$('saveBtn').onclick = () => act('/api/earth/settings', 'POST', $('saveBtn'), {autopilot: $('auto').checked, slot: $('slot').value.trim()});
+$('makeBtn').onclick = () => act('/api/earth/make', 'POST', $('makeBtn'), {topic: $('topic').value});
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>
+""".replace("__CSS__", _SIMPLE_PAGE_CSS)

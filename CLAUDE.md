@@ -2111,6 +2111,45 @@ sections below about those features describe the archived code.
   their ball sounds (+ the noise bed setting). The piano tune and phonk
   riff are no longer used by the autopilot.
 
+## Ranked Earth: map Shorts channel (1 Dec 2026)
+
+- From the 1 Dec niche research: Dean picked data maps ("Every country
+  ranked by ...") and the name Ranked Earth (name, bios, banner and pfp were
+  made in the sandbox). He first thought of a whole new app (Instagram for
+  two accounts was broken before), then said: no separate Railway service.
+  So it lives in this app, on the same service, kept apart from the balls:
+  `clipper/earth_channel.py` (store `BASE_DIR/_earth/`, own lock + 10 min
+  loop thread, also ticked from `/autopilot/tick`), `clipper/earth_topics.py`
+  (33 topics = World Bank WDI indicators, some both directions: "most /
+  fewest online"), `clipper/earth_map.py` (renderer, run as a subprocess,
+  ~35 s CPU for a 32 s Short), page `/ranked-earth`, routes `/api/earth/*`.
+- Own YouTube account `EXTRA_YOUTUBE_ACCOUNTS["earth"]` (token
+  `_youtube_oauth_token_earth.json`; `/auth/youtube/login?profile=earth`,
+  same redirect URI as the others). Upload refuses when its token's
+  channel id equals another account's (Dean's wrong-channel worry).
+- Data rules: ranked = the 193 UN member states (`UN_MEMBERS`; territories
+  like Hong Kong / Bermuda left out) with over 500,000 people (`MIN_POP`:
+  microstates topped per-person maps as dots), each country's latest
+  non-empty value of the last 8 years, no older than 6 (`MAX_AGE_Y`); a
+  topic needs 120+ countries or it's skipped for 3 days and logged. Every
+  fetch logs `[earth] <topic>: <code>, N countries, years, top 5: ...` --
+  read it to sanity-check numbers. Title = the question + 🌍; the
+  description never names the #1 and credits World Bank + Natural Earth.
+- Map: Natural Earth 1:110m (public domain), bundled stripped as
+  `assets/earth/world110.json`; Crimea moved from Russia to Ukraine there
+  (NE draws it as Russia). Taiwan / W. Sahara stay grey (no WB data).
+  Countries too small for the map are dots at their capital (WB coords).
+- Autopilot: one map a day at `settings["slot"]` (default 17:00 SA). The
+  next map is made ahead (one waits at a time, even with posting off) and
+  uploaded with `publishAt` once its slot is under 30 h away, so it doesn't
+  depend on the waker's hours. Posting starts OFF (`autopilot` false) until
+  the first live fetch has been checked. A refused upload mentioning quota
+  waits; a disconnect or real upload error sends ntfy (`_earth/alerts.json`).
+  Category Education (27). mp4s deleted 3 days after going public.
+- Not built yet: Instagram (needs the Page-by-username fix in
+  `instagram.py` first, or it would grab Dropvolve's Page), stock-footage
+  intro, weekly long compilation.
+
 ## Instagram posting (Oct 2026)
 
 - Dean pasted Meta's Content Publishing docs and asked to set it up, for
