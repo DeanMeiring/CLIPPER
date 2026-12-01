@@ -30,7 +30,7 @@ import traceback
 from pathlib import Path
 from typing import Callable, List, Optional
 
-from clipper import ball_alerts, earth_topics, instagram, youtube_upload
+from clipper import ball_alerts, earth_photos, earth_topics, instagram, youtube_upload
 
 TZ = "Africa/Johannesburg"
 KEEP_DAYS = 3
@@ -178,6 +178,11 @@ class Earth:
         vid = time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(2)
         d = self.vdir / vid
         d.mkdir(parents=True, exist_ok=True)
+        try:            # real photos of the top 3 (none without a key / a good match)
+            names = earth_topics.countries(requests, self.root / "wb_countries2.json")
+            spec["photos"] = earth_photos.for_top3(spec, d, requests, names, self.log)
+        except Exception as e:
+            self.log(f"[earth] photos skipped: {e}")
         (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False))
         text = earth_topics.publish_text(spec)
         video = {"id": vid, "topic": topic["id"], "slot": slot.isoformat(), "status": "making", "made": time.time(),

@@ -2165,6 +2165,28 @@ sections below about those features describe the archived code.
   `_check_missed` after every tick with posting on: today's slot 1-6 h
   gone with nothing public on YouTube near it, or a map public 4-24 h
   that isn't on Instagram.
+- **v3 look + satellite (1 Dec):** Dean asked for better visuals and
+  "actual visuals of the place". Layout (`earth_map.render`): gradient
+  backdrop, "RANKED EARTH" pill, two-tone question, the map in a rounded
+  card (`CARD`) with a faint lat/long grid and land shadows, a "now ranking"
+  bar (flag disc, big rank, name, value, countdown), a gold / silver / bronze
+  podium for the top 3 with flags, confetti on #1. Flags: flag-icons (MIT)
+  1x1 for all 193 members, pre-rendered with cairosvg in the sandbox into
+  `assets/earth/flags/<ISO3>.webp` (480 KB). Each top-3 reveal (4 s apart,
+  `TOP3` 24/28/32, `END` 36.5) is a **satellite dive**: `clipper/earth_globe.py`
+  draws an orthographic globe from NASA Blue Marble NG (public domain;
+  `assets/earth/bluemarble.jpg`, 5400x2700, taken from the `basemap-data`
+  PyPI wheel -- NASA's own hosts are blocked in the sandbox) in numpy at
+  half resolution (~40-70 ms a frame), turning then zooming onto the
+  country (`dive`, `MAX_R` 2600), the border lit in its podium colour as
+  it lands, then **a photo of the place** (`clipper/earth_photos.py`:
+  Pixabay search with `PIXABAY_API_KEY`, tags must name the country or its
+  capital, no people; WB capital cities in `wb_countries2.json`) fades in
+  with a slow push-in and a caption, then back to the map for the loop.
+  No photo found = the satellite view holds. ~100 s CPU a Short. Brainstormed
+  with Dean, not built: our own checked photo library (3-5 per country
+  from Pexels / Pixabay / Wikimedia with licences) to replace the live
+  search; drone clips for #1.
 - First live fetch (1 Dec): life expectancy #1 Kuwait 84.6 (2024) -- the
   World Bank's (UN WPP) figure; Monaco / San Marino / Hong Kong are higher
   but outside the ranked set. Correct per the source, so allowed.
