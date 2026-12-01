@@ -299,7 +299,7 @@ def publish_text(spec: dict) -> dict:
             f"Data: World Bank, World Development Indicators ({spec['code']}), each country's latest year "
             f"({yrs}). Ranked: the {n} UN member states with data and over 500,000 people; grey = not ranked. "
             "Countries too small for the map are shown as dots.\n"
-            "Map: Natural Earth (public domain)." + ("\nPhotos: Pixabay." if spec.get("photos") else "") + "\n\n"
+            "Map: Natural Earth (public domain). Satellite view: NASA Blue Marble (public domain)." + ("\nPhotos: Pixabay." if spec.get("photos") else "") + "\n\n"
             "#maps #geography #shorts")
     return {"title": title[:100], "description": desc}
 

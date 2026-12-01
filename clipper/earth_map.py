@@ -56,8 +56,8 @@ DOT_R = 4                               # map px (x S) for a country drawn as a 
 
 HOOK = 0.6                              # question only
 FILL = 19.0                             # all but the top 3, easing
-TOP3 = [24.0, 26.2, 28.4]               # #3, #2, #1
-END = 32.0
+TOP3 = [24.0, 28.0, 32.0]               # #3, #2, #1 (each: globe dive, then its photo)
+END = 36.5
 
 A1, A2, A3, A4 = 1.340264, -0.081106, 0.000893, 0.003796
 M = math.sqrt(3) / 2
@@ -105,11 +105,13 @@ def fit_font(text, name, size, width):
     return f
 
 
-def load_world():
-    """[(iso, name, [polygon px lists])] -- outer rings only."""
+def load_world(lonlat: bool = False):
+    """[(iso, name, [polygon px lists])] -- outer rings only; with
+    ``lonlat`` the rings stay in degrees (for the globe)."""
     out = []
     for o in json.loads(WORLD.read_text()):
-        out.append((o["iso"], o["n"], [[to_px(lon, lat) for lon, lat in r] for r in o["r"]]))
+        rings = o["r"] if lonlat else [[to_px(lon, lat) for lon, lat in r] for r in o["r"]]
+        out.append((o["iso"], o["n"], rings))
     return out
 
 
@@ -121,10 +123,13 @@ def _centre(polys):
 def plan(spec):
     """Rows in fill order with their shapes / dots, colours and times."""
     world = {iso: (name, polys) for iso, name, polys in load_world() if iso}
+    world_ll = {iso: rings for iso, name, rings in load_world(lonlat=True) if iso}
     rows = []
     for r in spec["rows"]:
         polys = world.get(r["iso"], (None, None))[1]
         dot = None
+        ll = (spec.get("dots") or {}).get(r["iso"])
+        r = dict(r, ll=world_ll.get(r["iso"]), dot_ll=tuple(ll) if ll and ll[0] is not None else None)
         if not polys:
             ll = (spec.get("dots") or {}).get(r["iso"])
             if not ll or ll[0] is None:
@@ -156,10 +161,10 @@ def camera_keys(rows, lw, lh):
     it fills, each of the top 3, then back to the opening view (loop)."""
     n = len(rows)
     cx, cy = lw / 2, lh / 2
-    keys = [(0.0, cx, cy, 1.0), (HOOK + 0.4, cx, cy, 1.0), (TOP3[0] - 1.0, cx, cy, FILL_ZOOM)]
+    keys = [(0.0, cx, cy, 1.0), (HOOK + 0.4, cx, cy, 1.0), (TOP3[0] - 1.6, cx, cy, FILL_ZOOM)]
     for i, t in zip(range(n - 3, n), TOP3):
-        x, y = rows[i]["cxy"]
-        keys += [(t - 0.2, x, y, TOP_ZOOM), (t + 1.3, x, y, TOP_ZOOM)]
+        x, y = rows[i]["cxy"]            # under the globe / photo; shows as they fade
+        keys += [(t - 0.2, x, y, TOP_ZOOM), (t + 2.4, x, y, TOP_ZOOM)]
     keys += [(END - 1.6, cx, cy, 1.0), (END, cx, cy, 1.0)]
     return keys
 
@@ -200,7 +205,15 @@ def sound(events, seconds):
     g = np.random.default_rng(7)
     for et, kind, v in events:
         a = int(et * SR)
-        if kind == "tick":
+        if kind == "dive":
+            ts = np.arange(int(SR * (DIVE_LEAD - DIVE_LAND))) / SR
+            env = (ts / ts[-1]) ** 2
+            nz = g.normal(0, 1, len(ts))
+            k_ = 1 + (40 * (1 - ts / ts[-1])).astype(int)      # gets brighter as it falls
+            sm = np.cumsum(nz)
+            lo = np.array([(sm[j] - sm[max(0, j - k_[j])]) / k_[j] for j in range(len(ts))])
+            w = lo * env * 0.5
+        elif kind == "tick":
             ts = np.arange(int(SR * 0.06)) / SR
             w = np.sin(2 * np.pi * (500 + 900 * v) * ts) * np.exp(-ts * 70) * 0.18
         else:
@@ -305,7 +318,10 @@ def _confetti(t, t0, seed=7):
     return out
 
 
-PHOTO_IN, PHOTO_FADE = 0.5, 0.3         # a top-3 photo comes in this long after its reveal, fading this long
+PHOTO_IN, PHOTO_FADE = 0.6, 0.3         # a top-3 photo comes in this long after its reveal, fading this long
+DIVE_LEAD, DIVE_LAND = 1.4, 0.1         # the globe comes in this long before a reveal and lands this long before
+GLOBE_FADE = 0.35
+MAX_R = 2600                            # deepest zoom (globe radius, px): ~3x the texture's own detail
 
 
 def _photo_windows(rows, spec):
@@ -313,7 +329,7 @@ def _photo_windows(rows, spec):
     the top 3 that have a photo."""
     by_iso = {p["iso"]: p["path"] for p in spec.get("photos") or [] if Path(p.get("path", "")).is_file()}
     n = len(rows)
-    ends = {n - 3: TOP3[1] - 0.15, n - 2: TOP3[2] - 0.15, n - 1: END - 1.8}
+    ends = {n - 3: TOP3[1] - DIVE_LEAD + GLOBE_FADE, n - 2: TOP3[2] - DIVE_LEAD + GLOBE_FADE, n - 1: END - 1.8}
     CW, CH = CARD[2], CARD[3]
     tw, th = int(CW * 1.12), int(CH * 1.12)
     out = []
@@ -332,6 +348,30 @@ def _photo_windows(rows, spec):
     return out
 
 
+def _globe_windows(rows, photos):
+    """[(row index, start (lon, lat), goal (lon, lat, extent), t0, t_land, t_end)]
+    for the top 3: the globe dives onto each just before its reveal, then
+    stays until its photo is fully in (or the next dive / the loop back)."""
+    from clipper import earth_globe as eg
+    n = len(rows)
+    with_photo = {i: t_in for i, _im, t_in, _out in photos}
+    out = []
+    prev = None
+    for k, i in enumerate(range(n - 3, n)):
+        t = rows[i]["t"]
+        goal = eg.target(rows[i].get("ll"), rows[i].get("dot_ll"))
+        start = prev or ((goal[0] - 70 + 180) % 360 - 180, 12.0)
+        if i in with_photo:
+            t_end = with_photo[i] + PHOTO_FADE
+        elif k < 2:
+            t_end = TOP3[k + 1] - DIVE_LEAD + GLOBE_FADE
+        else:
+            t_end = END - 1.8
+        out.append((i, start, goal, t - DIVE_LEAD, t - DIVE_LAND, t_end))
+        prev = goal[:2]
+    return out
+
+
 def _photo_alpha(t, t_in, t_out):
     if t < t_in or t > t_out:
         return 0.0
@@ -345,6 +385,9 @@ def render(spec, out_path, progress=None):
     if N < 20:
         raise ValueError(f"only {N} countries to draw")
     photos = _photo_windows(rows, spec)
+    globes = _globe_windows(rows, photos)
+    from clipper import earth_globe as eg
+    globe = eg.Globe(CARD[2], CARD[3])
     layer = _base_layer(rows, others)
     ld = ImageDraw.Draw(layer)
 
@@ -387,7 +430,7 @@ def render(spec, out_path, progress=None):
     ff = subprocess.Popen([FFMPEG, "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                            "-pix_fmt", "yuv420p", out_path + ".v.mp4"], stdin=subprocess.PIPE)
-    events = []
+    events = [(g0, "dive", 0) for _i, _s, _g, g0, _l, _e in globes]
     keys = camera_keys(rows, layer.width, layer.height)
     filled = 0
     total = int(END * FPS)
@@ -411,6 +454,15 @@ def render(spec, out_path, progress=None):
         y0 = cy - vh / 2
         view = layer.resize((CW, CH), Image.BILINEAR, box=(x0, y0, x0 + vw, y0 + vh), reducing_gap=2.0)
         frame.paste(view, (CX, CY), cmask)
+        shown_globe = None
+        for i, start, goal, g0, g_land, g_end in globes:
+            a = _photo_alpha(t, g0, g_end) if t <= g0 + GLOBE_FADE else min(1.0, (g_end - t) / PHOTO_FADE)
+            if a <= 0 or t > g_end:
+                continue
+            gr, glon, glat = eg.dive(t, g0, g_land, start, goal, CH, MAX_R)
+            region = frame.crop((CX, CY, CX + CW, CY + CH))
+            frame.paste(Image.blend(region, globe.frame(gr, glon, glat), a), (CX, CY), cmask)
+            shown_globe = (i, a, gr, glon, glat)
         shown_photo = None
         for i, im, t_in, t_out in photos:
             a = _photo_alpha(t, t_in, t_out)
@@ -444,14 +496,37 @@ def render(spec, out_path, progress=None):
                 mx, my = scr(*rows[i]["dot"])
                 rr = 6 + 14 * (1 - k)
                 d.ellipse([mx - rr, my - rr, mx + rr, my + rr], outline=col, width=3)
-        if not shown_photo or shown_photo[1] < 0.5:
+        covered = (shown_photo and shown_photo[1] >= 0.5) or (shown_globe and shown_globe[1] >= 0.5)
+        if shown_globe and shown_globe[1] > 0.5 and not (shown_photo and shown_photo[1] > 0.5):
+            gi, _a, gr, glon, glat = shown_globe
+            since = t - (rows[gi]["t"] - 0.45)
+            if since >= 0 and rows[gi].get("ll"):            # the border lights up as it lands
+                col = PODIUM[N - gi]
+                wid = 7 if since > 0.25 else int(7 + 10 * (1 - since / 0.25))
+                for ring in rows[gi]["ll"]:
+                    for part in globe.project(ring, gr, glon, glat):
+                        pts = [(CX + x, CY + y) for x, y in part]
+                        d.line(pts, fill=col, width=wid, joint="curve")
+                        d.line(pts, fill=(255, 255, 255), width=2)
+            elif since >= 0 and rows[gi].get("dot_ll"):
+                pts = globe.project([rows[gi]["dot_ll"]] * 2, gr, glon, glat)
+                if pts:
+                    mx, my = CX + pts[0][0][0], CY + pts[0][0][1]
+                    rr = 18 + 10 * (1 + math.sin(since * 6))
+                    d.ellipse([mx - rr, my - rr, mx + rr, my + rr], outline=PODIUM[N - gi], width=6)
+        if not covered:
             for i in [i for i in range(N - 3, N) if rows[i]["t"] <= t]:     # pulse rings on the top 3
                 age = t - rows[i]["t"]
                 mx, my = scr(*rows[i]["cxy"])
                 rr = 16 + 12 * (1 + math.sin(age * 6))
                 d.ellipse([mx - rr, my - rr, mx + rr, my + rr], outline=PODIUM[N - i], width=5)
-        if shown_photo and shown_photo[1] > 0.6:               # the photo's caption: flag, place, name
-            i = shown_photo[0]
+        cap_row = None
+        if shown_photo and shown_photo[1] > 0.6:
+            cap_row = shown_photo[0]
+        elif shown_globe and shown_globe[1] > 0.6 and t >= rows[shown_globe[0]]["t"] - 0.1:
+            cap_row = shown_globe[0]
+        if cap_row is not None:                                # caption: flag, place, name
+            i = cap_row
             place = N - i
             cap = f"#{place}  {rows[i]['name']}"
             f_c = fit_font(cap, "Inter-Black.ttf", 44, CW - 160)
@@ -465,9 +540,9 @@ def render(spec, out_path, progress=None):
         d.rounded_rectangle([CX, CY, CX + CW - 1, CY + CH - 1], 34, outline=(48, 66, 104), width=2)
         # colour key along the bottom of the card (not over a photo)
         kx, ky, kw = CX + 260, CY + CH - 46, CW - 520
-        for k in (range(kw) if not shown_photo else []):
+        for k in (range(kw) if not covered else []):
             d.line([(kx + k, ky), (kx + k, ky + 10)], fill=ramp(k / (kw - 1)))
-        if not shown_photo:
+        if not covered:
             d.text((kx - 14, ky + 5), ends[0], font=f_small, fill=MUTED, anchor="rm")
             d.text((kx + kw + 14, ky + 5), ends[1], font=f_small, fill=MUTED, anchor="lm")
         # header
@@ -528,7 +603,7 @@ def render(spec, out_path, progress=None):
         for x, y, col, sz, ang in _confetti(t, TOP3[2]):
             dx, dy = math.cos(ang) * sz, math.sin(ang) * sz * 0.5
             d.polygon([(x - dx, y - dy), (x + dy, y - dx), (x + dx, y + dy), (x - dy, y + dx)], fill=col)
-        credit = source + "  ·  Map: Natural Earth" + ("  ·  Photos: Pixabay" if photos else "")
+        credit = source + "  ·  NASA  ·  Natural Earth" + ("  ·  Pixabay" if photos else "")
         d.text((W // 2, 1660), credit, font=fit_font(credit, "Inter-Regular.ttf", 28, W - 60), fill=(84, 96, 122), anchor="mm")
         ff.stdin.write(frame.tobytes())
         if progress and fr % 30 == 0:
@@ -540,7 +615,7 @@ def render(spec, out_path, progress=None):
                     "1", "-i", "-", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", out_path],
                    input=sound(events, END), check=True)
     Path(out_path + ".v.mp4").unlink(missing_ok=True)
-    return {"countries": N, "top3": [rows[i]["name"] for i in range(N - 1, N - 4, -1)], "seconds": END}
+    return {"countries": N, "globe": True, "top3": [rows[i]["name"] for i in range(N - 1, N - 4, -1)], "seconds": END}
 
 
 def main(argv):
