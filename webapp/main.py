@@ -4429,7 +4429,7 @@ __NAV_LINKS__
     <div class="row2">
       <div><label for="slot">Posting time (SA)</label><input id="slot" type="text" inputmode="numeric" placeholder="17:00"></div>
     </div>
-    <div class="actions"><button class="secondary" id="saveBtn">Save</button></div>
+    <div class="actions"><button class="secondary" id="saveBtn">Save time</button></div>
     <p class="hint">The next map is made ahead of time. About a day before its time it's uploaded to YouTube as
       scheduled, so YouTube posts it even while this app sleeps.</p>
   </div>
@@ -4558,6 +4558,10 @@ async function load() {
   try { render(await api('/api/earth')); } catch (e) { $('conn').textContent = e.message; }
 }
 $('saveBtn').onclick = () => act('/api/earth/settings', 'POST', $('saveBtn'), {autopilot: $('auto').checked, instagram: $('autoig').checked, slot: $('slot').value.trim()});
+// the tick boxes save the moment they change: the page refreshes every 5 s,
+// which used to put an unsaved tick back before Save was pressed
+$('auto').onchange = () => act('/api/earth/settings', 'POST', null, {autopilot: $('auto').checked});
+$('autoig').onchange = () => act('/api/earth/settings', 'POST', null, {instagram: $('autoig').checked});
 $('makeBtn').onclick = () => act('/api/earth/make', 'POST', $('makeBtn'), {topic: $('topic').value});
 $('repBtn').onclick = async () => {
   $('repBtn').disabled = true;
