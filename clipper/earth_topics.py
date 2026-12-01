@@ -203,7 +203,8 @@ def countries(requests, cache: Optional[Path] = None) -> Dict[str, dict]:
             lon, lat = float(c.get("longitude") or "x"), float(c.get("latitude") or "x")
         except ValueError:
             lon = lat = None
-        out[iso] = {"name": NAMES.get(iso, c.get("name") or iso), "lon": lon, "lat": lat}
+        out[iso] = {"name": NAMES.get(iso, c.get("name") or iso), "lon": lon, "lat": lat,
+                    "capital": c.get("capitalCity") or None}
     if cache and len(out) > 150:
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(out))
@@ -254,7 +255,7 @@ def fetch(topic: dict, requests, cache_dir: Optional[Path] = None,
     """The renderer's spec for one topic, or TopicError when the World Bank
     has too little recent data for it."""
     today = today or datetime.date.today()
-    names = countries(requests, cache_dir / "wb_countries.json" if cache_dir else None)
+    names = countries(requests, cache_dir / "wb_countries2.json" if cache_dir else None)
     pops = population(requests, cache_dir, today)
     vals: Dict[str, tuple] = {}
     used = None
@@ -298,7 +299,7 @@ def publish_text(spec: dict) -> dict:
             f"Data: World Bank, World Development Indicators ({spec['code']}), each country's latest year "
             f"({yrs}). Ranked: the {n} UN member states with data and over 500,000 people; grey = not ranked. "
             "Countries too small for the map are shown as dots.\n"
-            "Map: Natural Earth (public domain).\n\n"
+            "Map: Natural Earth (public domain)." + ("\nPhotos: Pixabay." if spec.get("photos") else "") + "\n\n"
             "#maps #geography #shorts")
     return {"title": title[:100], "description": desc}
 
