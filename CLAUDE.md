@@ -2074,6 +2074,14 @@ sections below about those features describe the archived code.
   numbers and says why. If usage runs low mid-run, don't rush or skip: save
   what's done (push), then `send_later` a "resume <run>" message for when
   usage resets, and finish then.
+- **Full control, growth first (1 Dec):** Dean: "you have full control with
+  looking at what videos work ... and get other formats, download what's
+  needed and all that. But remember growth." In the channel session Claude
+  decides on its own which kinds to drop, change or add, builds new formats
+  when the numbers call for it, and installs or downloads what that needs
+  (free tools and freely licensed assets only; keep Railway CPU modest).
+  No asking first; every decision is judged by subscriber growth (main) and
+  views (side goal), and reported in the Mon/Thu reports.
 - **New-niche research (29 Nov):** Dean wants in-depth research and idea
   brainstorming on new niches for other channels every two weeks. A
   scheduled run on the 1st and 15th at 10:07 SA does it (subagents allowed):
