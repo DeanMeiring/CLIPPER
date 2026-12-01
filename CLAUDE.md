@@ -2146,9 +2146,18 @@ sections below about those features describe the archived code.
   the first live fetch has been checked. A refused upload mentioning quota
   waits; a disconnect or real upload error sends ntfy (`_earth/alerts.json`).
   Category Education (27). mp4s deleted 3 days after going public.
-- Not built yet: Instagram (needs the Page-by-username fix in
-  `instagram.py` first, or it would grab Dropvolve's Page), stock-footage
-  intro, weekly long compilation.
+- Instagram (1 Dec): @rankedearth, `INSTAGRAM_ACCOUNTS["earth"]` with
+  `handle`; a Facebook login now picks the Page linked to that handle
+  (`instagram.pick_page`), and an account without a handle (Dropvolve) takes
+  the first Page that isn't another account's handle -- so one login that
+  shares both Pages can serve both. The earth tick posts a map as a Reel once
+  it's public on YouTube (within 12 h, setting `instagram`, default on); the
+  app sleeps, so that happens at the next wake after the 17:00 slot (20:05
+  waker). ntfy on an Instagram disconnect / failed Reel.
+- First live fetch (1 Dec): life expectancy #1 Kuwait 84.6 (2024) -- the
+  World Bank's (UN WPP) figure; Monaco / San Marino / Hong Kong are higher
+  but outside the ranked set. Correct per the source, so allowed.
+- Not built yet: stock-footage intro, weekly long compilation.
 
 ## Instagram posting (Oct 2026)
 
