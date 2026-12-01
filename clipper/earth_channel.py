@@ -347,7 +347,7 @@ class Earth:
         summary = {"type": "summary", "run": run, "channel": {k: own.get(k) for k in ("title", "subscribers", "total_views", "videos")},
                    "maps_posted": len(lines), "median_views_48h_plus": int(statistics.median(views)) if views else None,
                    "best": {"title": best["title"], "views": best["views"]} if best else None,
-                   "made_ahead": [v["topic"] for v in self.videos() if v.get("status") in ("ready", "scheduled")],
+                   "made_ahead": [v["topic"] for v in self.videos() if v.get("status") in ("ready", "scheduled") and not v.get("hidden")],
                    "skipped_topics": sorted((self.state().get("failed") or {}).keys())}
         out = [summary] + topic_lines + lines + [{"type": "end", "run": run}]
         for x in out:
