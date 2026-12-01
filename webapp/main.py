@@ -122,8 +122,13 @@ for _acct, _cfg in EXTRA_YOUTUBE_ACCOUNTS.items():
 
 # Instagram accounts the app can post Reels to (clipper/instagram.py), each
 # with its own token file and the page its Connect button returns to.
+# A login picks the Facebook Page linked to the account's ``handle``; one
+# without a handle (Dropvolve, connected before handles were checked) takes
+# the first Page that isn't another account's handle, so two channels can
+# never get each other's Instagram (1 Dec: Ranked Earth added).
 INSTAGRAM_ACCOUNTS: dict = {
     "balls": {"label": "Ball Evolution", "page_path": "/ball-evolution"},
+    "earth": {"label": "Ranked Earth", "page_path": "/ranked-earth", "handle": "rankedearth"},
 }
 
 
@@ -299,7 +304,10 @@ def instagram_callback(code: str = "", state: str = "", error: str = "",
     if error or not code:
         return RedirectResponse(f"{page}?instagram_error={error or 'no_code'}")
     try:
-        token = instagram.exchange_code(code.split("#")[0], _instagram_redirect_uri())
+        acct = INSTAGRAM_ACCOUNTS[issued[1]]
+        others = [a.get("handle") for k, a in INSTAGRAM_ACCOUNTS.items() if k != issued[1] and a.get("handle")]
+        token = instagram.exchange_code(code.split("#")[0], _instagram_redirect_uri(),
+                                        want=acct.get("handle"), avoid=others)
     except Exception as e:
         print(f"[instagram] connect failed: {e}")
         why = str(e) if isinstance(e, instagram.InstagramError) else "exchange_failed"
@@ -2899,7 +2907,10 @@ threading.Thread(target=ball_alerts.setup_test, args=(_balls_alert_file,), name=
 # can hold up or break the ball autopilot. See clipper/earth_channel.py.
 _earth = earth_channel.Earth(
     BASE_DIR / "_earth", _youtube_token_stores["earth"],
-    lambda: [st for k, st in _youtube_token_stores.items() if k != "earth"])
+    lambda: [st for k, st in _youtube_token_stores.items() if k != "earth"],
+    ig_token=lambda: _instagram_stores["earth"].get_valid(),
+    ig_connected=lambda: _instagram_stores["earth"].status().get("connected", False),
+    ig_url=lambda path: _instagram_public_url(path))
 
 
 def _earth_tick_thread(reason: str) -> None:
@@ -2921,6 +2932,7 @@ def earth_state() -> dict:
     for v in vids:
         v["has_mp4"] = _earth.mp4(v["id"]).is_file()
     return {"connected": _youtube_token_stores["earth"].is_connected(), "channel": tok.get("channel"),
+            "instagram": {"configured": instagram.is_configured(), **_instagram_stores["earth"].status()},
             "settings": _earth.settings(), "making": _earth.making, "videos": vids,
             "topics": [{"id": t["id"], "title": t["title"]} for t in earth_topics.TOPICS],
             "failed": _earth.state().get("failed") or {}}
@@ -2950,6 +2962,17 @@ def earth_make(body: dict) -> dict:
         except Exception as e:
             print(f"[earth] make failed: {e}")
     threading.Thread(target=run, name="earth-make", daemon=True).start()
+    return {"ok": True}
+
+
+@protected.post("/api/earth/videos/{vid}/instagram")
+def earth_instagram(vid: str) -> dict:
+    v = _earth.load(vid)
+    if not v or not (v.get("youtube") or {}).get("video_id") or not _earth.mp4(vid).is_file():
+        raise HTTPException(409, "Only a map that's on YouTube and still has its video can go to Instagram.")
+    if not _instagram_stores["earth"].get_valid():
+        raise HTTPException(409, "Connect Ranked Earth's Instagram first.")
+    threading.Thread(target=_earth.post_instagram, args=(vid,), name="earth-ig", daemon=True).start()
     return {"ok": True}
 
 
@@ -4375,11 +4398,14 @@ __NAV_LINKS__
   <div class="section" style="margin-top:0;border:0;padding-top:0">
     <h3>YouTube</h3>
     <div id="conn" class="status">Loading…</div>
+    <h3 style="margin-top:14px">Instagram</h3>
+    <div id="igconn" class="status">Loading…</div>
   </div>
 
   <div class="section">
     <h3>Autopilot</h3>
     <label class="tick"><input type="checkbox" id="auto"> <span>Post one map a day by itself</span></label>
+    <label class="tick"><input type="checkbox" id="autoig"> <span>Also post each map to Instagram once it's public on YouTube</span></label>
     <div class="row2">
       <div><label for="slot">Posting time (SA)</label><input id="slot" type="text" inputmode="numeric" placeholder="17:00"></div>
     </div>
@@ -4431,6 +4457,16 @@ function render(s) {
     const a = el('a', '', '🔗 Connect the Ranked Earth channel'); a.href = '/auth/youtube/login?profile=earth'; a.target = '_blank';
     conn.appendChild(a);
   }
+  const ig = $('igconn'); ig.textContent = ''; const I = s.instagram || {};
+  if (!I.configured) { ig.className = 'status bad'; ig.textContent = 'Instagram isn’t set up on the server.'; }
+  else if (I.connected) {
+    ig.className = 'status ok'; ig.appendChild(el('span', '', '✅ Connected: @' + (I.username || '?') + ' '));
+    const a = el('a', '', '🔄 Reconnect'); a.href = '/auth/instagram/login?account=earth'; a.target = '_blank'; ig.appendChild(a);
+  } else {
+    ig.className = 'status bad'; ig.appendChild(el('span', '', 'Not connected. '));
+    const a = el('a', '', '🔗 Connect @rankedearth'); a.href = '/auth/instagram/login?account=earth'; a.target = '_blank'; ig.appendChild(a);
+  }
+  $('autoig').checked = s.settings.instagram !== false;
   if (document.activeElement !== $('slot')) $('slot').value = s.settings.slot;
   $('auto').checked = !!s.settings.autopilot;
   if (!topicsShown) {
@@ -4456,6 +4492,10 @@ function render(s) {
       (v.years ? ' · data ' + v.years.join('–') : '') + (v.top3 ? ' · top 3: ' + v.top3.join(', ') : '')));
     if (v.error) c.appendChild(el('div', 'meta', '⚠️ ' + v.error));
     if (v.youtube && v.youtube.url) { const a = el('a', '', '▶ On YouTube'); a.href = v.youtube.url; a.target = '_blank'; c.appendChild(a); }
+    const G = v.instagram || {};
+    if (G.status === 'posted' && G.permalink) { c.appendChild(document.createTextNode(' · ')); const a = el('a', '', '📸 On Instagram'); a.href = G.permalink; a.target = '_blank'; c.appendChild(a); }
+    else if (G.status === 'posting') c.appendChild(el('div', 'meta', '📸 Posting to Instagram…'));
+    else if (G.status === 'error') c.appendChild(el('div', 'meta', '📸 Instagram failed: ' + (G.error || '')));
     if (v.has_mp4 && v.status !== 'making') {
       const vd = el('video'); vd.controls = true; vd.preload = 'none'; vd.src = '/api/earth/videos/' + v.id + '/video.mp4'; c.appendChild(vd);
     }
@@ -4466,6 +4506,11 @@ function render(s) {
       const b2 = el('button', 'secondary', '🚀 Post now');
       b2.onclick = () => { if (confirm('Post this map right now?')) act('/api/earth/videos/' + v.id + '/post?now=true', 'POST', b2); };
       acts.appendChild(b1); acts.appendChild(b2);
+    }
+    if (v.youtube && v.has_mp4 && (s.instagram || {}).connected && G.status !== 'posted' && G.status !== 'posting') {
+      const b3 = el('button', 'secondary', '📸 Post to Instagram');
+      b3.onclick = () => act('/api/earth/videos/' + v.id + '/instagram', 'POST', b3);
+      acts.appendChild(b3);
     }
     if (v.status !== 'making' && v.status !== 'uploading') {
       const d = el('button', 'danger-link', '🗑 Remove');
@@ -4486,7 +4531,7 @@ async function act(url, method, btn, body) {
 async function load() {
   try { render(await api('/api/earth')); } catch (e) { $('conn').textContent = e.message; }
 }
-$('saveBtn').onclick = () => act('/api/earth/settings', 'POST', $('saveBtn'), {autopilot: $('auto').checked, slot: $('slot').value.trim()});
+$('saveBtn').onclick = () => act('/api/earth/settings', 'POST', $('saveBtn'), {autopilot: $('auto').checked, instagram: $('autoig').checked, slot: $('slot').value.trim()});
 $('makeBtn').onclick = () => act('/api/earth/make', 'POST', $('makeBtn'), {topic: $('topic').value});
 load(); setInterval(load, 5000);
 </script>

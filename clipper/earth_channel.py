@@ -30,7 +30,7 @@ import traceback
 from pathlib import Path
 from typing import Callable, List, Optional
 
-from clipper import ball_alerts, earth_topics, youtube_upload
+from clipper import ball_alerts, earth_topics, instagram, youtube_upload
 
 TZ = "Africa/Johannesburg"
 KEEP_DAYS = 3
@@ -38,6 +38,8 @@ AHEAD_H = 30            # upload (scheduled) once the slot is this close
 LATE_H = 3              # a slot that passed less than this ago still posts, public at once
 MAKE_TIMEOUT = 15 * 60
 ALERT_KEY = "earth-youtube"
+IG_ALERT_KEY = "earth-instagram"
+IG_WINDOW_H = 12        # a map public on YouTube this recently still goes to Instagram
 
 
 def _tz():
@@ -46,7 +48,9 @@ def _tz():
 
 
 class Earth:
-    def __init__(self, root: Path, token_store, other_token_stores: Callable[[], list], log=print):
+    def __init__(self, root: Path, token_store, other_token_stores: Callable[[], list], log=print,
+                 ig_token: Optional[Callable] = None, ig_connected: Optional[Callable] = None,
+                 ig_url: Optional[Callable] = None):
         self.root = Path(root)
         self.vdir = self.root / "videos"
         self.token_store = token_store
@@ -56,6 +60,9 @@ class Earth:
         self._lock = threading.Lock()          # the store's json files
         self._tick = threading.Lock()          # one tick at a time
         self.making: Optional[dict] = None     # {"id", "topic", "progress"}
+        self.ig_token = ig_token or (lambda: None)          # the valid Instagram token, or None
+        self.ig_connected = ig_connected or (lambda: False)
+        self.ig_url = ig_url                                # path -> a public one-off link for Instagram
 
     # ---- store ------------------------------------------------------------
     def _read(self, p: Path, default):
@@ -71,7 +78,7 @@ class Earth:
         tmp.replace(p)
 
     def settings(self) -> dict:
-        s = {"autopilot": False, "slot": "17:00"}
+        s = {"autopilot": False, "slot": "17:00", "instagram": True}
         s.update(self._read(self.root / "settings.json", {}))
         return s
 
@@ -80,6 +87,8 @@ class Earth:
             s = self.settings()
             if "autopilot" in patch:
                 s["autopilot"] = bool(patch["autopilot"])
+            if "instagram" in patch:
+                s["instagram"] = bool(patch["instagram"])
             if "slot" in patch:
                 hh, mm = str(patch["slot"]).split(":")
                 s["slot"] = f"{int(hh):02d}:{int(mm):02d}"
@@ -237,8 +246,29 @@ class Earth:
         return self.update(vid, lambda x: x.update(status="scheduled" if publish_at else "posted", youtube=yt,
                                                    slot=when.isoformat() if not publish_at else x["slot"]))
 
-    def _alert(self, title: str, msg: str) -> None:
-        ball_alerts.send(self.alert_file, ALERT_KEY, title, msg)
+    def _alert(self, title: str, msg: str, key: str = ALERT_KEY) -> None:
+        ball_alerts.send(self.alert_file, key, title, msg)
+
+    def post_instagram(self, vid: str) -> None:
+        """Post one map as a Reel (blocks while Instagram processes it, up
+        to ~10 min). The result lands in the video's ``instagram`` field."""
+        v = self.load(vid)
+        token = self.ig_token()
+        if not v or not token or not self.ig_url or not self.mp4(vid).is_file():
+            return
+        if (v.get("instagram") or {}).get("status") in ("posting", "posted"):
+            return
+        self.update(vid, lambda x: x.update(instagram={"status": "posting", "started_at": time.time()}))
+        try:
+            res = instagram.publish_reel(token, self.ig_url(self.mp4(vid)),
+                                         instagram.caption_for(v["title"], v["description"]))
+            self.update(vid, lambda x: x.update(instagram={"status": "posted", "posted_at": time.time(), **res}))
+            self.log(f"[earth] {vid} posted to Instagram")
+        except Exception as e:
+            msg = str(e)[:300]
+            self.update(vid, lambda x: x.update(instagram={"status": "error", "error": msg, "at": time.time()}))
+            self.log(f"[earth] Instagram post of {vid} failed: {msg}")
+            self._alert("Ranked Earth: Instagram post failed", msg, IG_ALERT_KEY)
 
     # ---- the tick ---------------------------------------------------------
     def tick(self, reason: str = "loop") -> None:
@@ -277,7 +307,19 @@ class Earth:
                 return
         if not s.get("autopilot"):
             return
-        # 3. post
+        # 3. Instagram: maps that went public on YouTube in the last IG_WINDOW_H hours
+        if s.get("instagram", True):
+            due = [v for v in self.videos() if (v.get("youtube") or {}).get("public_at")
+                   and 0 <= time.time() - v["youtube"]["public_at"] < IG_WINDOW_H * 3600
+                   and not v.get("instagram") and self.mp4(v["id"]).is_file()]
+            if due:
+                if not self.ig_connected():
+                    self._alert("Ranked Earth: Instagram disconnected",
+                                "Today's map is on YouTube but can't go to Instagram until it's reconnected.",
+                                IG_ALERT_KEY)
+                elif self.ig_token():
+                    self.post_instagram(due[0]["id"])
+        # 4. YouTube
         for v in sorted(self.videos(), key=lambda v: v["slot"]):
             if v.get("status") != "ready" or v.get("hidden"):
                 continue

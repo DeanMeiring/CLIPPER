@@ -90,9 +90,30 @@ def _check(resp) -> dict:
     return data
 
 
-def _exchange_code_facebook(code: str, redirect_uri: str) -> dict:
+def pick_page(linked: list, want: Optional[str] = None, avoid=()) -> dict:
+    """The Page whose linked Instagram account is @want (any case). Without
+    ``want``: the first one that isn't one of ``avoid`` (another channel's
+    handle), so two channels never get each other's account."""
+    def handle(p):
+        return (p["instagram_business_account"].get("username") or "").lower().lstrip("@")
+    if want:
+        for p in linked:
+            if handle(p) == want.lower().lstrip("@"):
+                return p
+        found = ", ".join("@" + handle(p) for p in linked) or "none"
+        raise InstagramError(f"No Facebook Page linked to @{want.lstrip('@')} was shared with the app "
+                             f"(found: {found}). Link @{want.lstrip('@')} to its Page, then connect again and "
+                             "tick every Page and Instagram account in Facebook's dialog.")
+    avoid = {a.lower().lstrip("@") for a in avoid}
+    for p in linked:
+        if handle(p) not in avoid:
+            return p
+    raise InstagramError("Every Instagram account the app can see belongs to another channel here.")
+
+
+def _exchange_code_facebook(code: str, redirect_uri: str, want: Optional[str] = None, avoid=()) -> dict:
     """Facebook Login: code -> user token -> long-lived user token -> the
-    Page token of the first Page with a linked Instagram account."""
+    Page token of the Page linked to the wanted Instagram account."""
     import requests
 
     app = {"client_id": os.environ["INSTAGRAM_APP_ID"], "client_secret": os.environ["INSTAGRAM_APP_SECRET"]}
@@ -110,7 +131,7 @@ def _exchange_code_facebook(code: str, redirect_uri: str) -> dict:
         raise InstagramError("None of your Facebook Pages has an Instagram professional account linked "
                              f"(Pages the app can see: {names}). Link the Instagram account to a Page "
                              "(Page settings -> Linked accounts -> Instagram) and connect again.")
-    page = linked[0]
+    page = pick_page(linked, want, avoid)
     ig = page["instagram_business_account"]
     now = time.time()
     return {"mode": "facebook", "graph": FB_GRAPH, "access_token": page["access_token"],
@@ -118,11 +139,11 @@ def _exchange_code_facebook(code: str, redirect_uri: str) -> dict:
             "ig_id": str(ig["id"]), "username": ig.get("username"), "page": page.get("name")}
 
 
-def exchange_code(code: str, redirect_uri: str) -> dict:
+def exchange_code(code: str, redirect_uri: str, want: Optional[str] = None, avoid=()) -> dict:
     """The login's code -> a stored token plus the Instagram account's id
-    and username."""
+    and username. ``want``: the handle this account must be."""
     if login_mode() == "facebook":
-        return _exchange_code_facebook(code, redirect_uri)
+        return _exchange_code_facebook(code, redirect_uri, want, avoid)
     import requests
 
     r = requests.post(TOKEN_URL, data={
@@ -137,6 +158,9 @@ def exchange_code(code: str, redirect_uri: str) -> dict:
     long = _check(r)
     me = _check(requests.get(f"{GRAPH}/{API_VERSION}/me", params={
         "fields": "user_id,username", "access_token": long["access_token"]}, timeout=30))
+    if want and (me.get("username") or "").lower() != want.lower().lstrip("@"):
+        raise InstagramError(f"That login is @{me.get('username')}, not @{want.lstrip('@')}. "
+                             "Log out of Instagram in the browser and connect again.")
     now = time.time()
     return {"access_token": long["access_token"], "obtained_at": now,
             "expires_at": now + float(long.get("expires_in") or 60 * 86400),
