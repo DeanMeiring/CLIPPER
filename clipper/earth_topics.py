@@ -278,6 +278,10 @@ def fetch(topic: dict, requests, cache_dir: Optional[Path] = None,
     fmt = FORMATS[topic["fmt"]]
     rows = [{"iso": iso, "name": (names.get(iso) or {}).get("name") or NAMES.get(iso, iso),
              "value": v, "year": y, "label": fmt(v)} for iso, (v, y) in order]
+    # a #1 that's really a tie (three countries at "100.0%") is a bad reveal
+    if len(rows) > 2 and rows[-1]["label"] == rows[-2]["label"]:
+        tied = [r["name"] for r in rows if r["label"] == rows[-1]["label"]]
+        raise TopicError(f"{topic['id']}: the top is a tie ({len(tied)} at {rows[-1]['label']}: {', '.join(tied[:4])})")
     years = [r["year"] for r in rows]
     dots = {iso: [c["lon"], c["lat"]] for iso, c in names.items() if c.get("lon") is not None}
     top = list(reversed(rows[-5:]))
