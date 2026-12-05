@@ -53,6 +53,7 @@ NAMES = {
     "BIH": "Bosnia and Herzegovina", "CAF": "Central African Rep.", "DOM": "Dominican Rep.",
     "GNQ": "Equatorial Guinea", "PNG": "Papua New Guinea", "TTO": "Trinidad and Tobago",
     "ATG": "Antigua and Barbuda", "SLB": "Solomon Islands", "MHL": "Marshall Islands",
+    "SOM": "Somalia",
 }
 
 
@@ -276,7 +277,7 @@ def fetch(topic: dict, requests, cache_dir: Optional[Path] = None,
     # fill order: last place first, #1 last
     order = sorted(vals.items(), key=lambda kv: kv[1][0], reverse=topic["top"] == "low")
     fmt = FORMATS[topic["fmt"]]
-    rows = [{"iso": iso, "name": (names.get(iso) or {}).get("name") or NAMES.get(iso, iso),
+    rows = [{"iso": iso, "name": NAMES.get(iso) or (names.get(iso) or {}).get("name") or iso,
              "value": v, "year": y, "label": fmt(v)} for iso, (v, y) in order]
     # a #1 that's really a tie (three countries at "100.0%") is a bad reveal
     if len(rows) > 2 and rows[-1]["label"] == rows[-2]["label"]:
@@ -308,16 +309,22 @@ def publish_text(spec: dict) -> dict:
     return {"title": title[:100], "description": desc}
 
 
+RECENT_CODES = 4
+
+
 def pick(history: List[dict], failed: Dict[str, float], now: Optional[float] = None) -> Optional[dict]:
     """The topic made longest ago (never made first), skipping topics that
-    failed in the last 3 days and the same indicator as the last video."""
+    failed in the last 3 days and the indicators of the last RECENT_CODES
+    videos (5 Dec: "packed" and "empty", both population density, went out
+    two days apart; so did the two fertility maps)."""
     now = now or time.time()
     last_made: Dict[str, float] = {}
     for h in history:
         last_made[h["topic"]] = max(last_made.get(h["topic"], 0), h.get("made", 0))
-    prev = max(history, key=lambda h: h.get("made", 0)) if history else None
-    prev_codes = BY_ID[prev["topic"]]["codes"] if prev and prev.get("topic") in BY_ID else []
-    cands = [t for t in TOPICS if now - failed.get(t["id"], 0) > 3 * 86400 and t["codes"] != prev_codes]
+    recent = sorted(history, key=lambda h: h.get("made", 0))[-RECENT_CODES:]
+    used = [BY_ID[h["topic"]]["codes"] for h in recent if h.get("topic") in BY_ID]
+    ok = [t for t in TOPICS if now - failed.get(t["id"], 0) > 3 * 86400]
+    cands = [t for t in ok if t["codes"] not in used] or [t for t in ok if not used or t["codes"] != used[-1]]
     if not cands:
         return None
     return min(cands, key=lambda t: (last_made.get(t["id"], 0), TOPICS.index(t)))
