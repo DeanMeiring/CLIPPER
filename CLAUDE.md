@@ -2007,6 +2007,18 @@ sections below about those features describe the archived code.
   lets a plan slot make a gapless one (`"gap": 0`, fills the square solid);
   a hook too wide for the frame now shrinks to fit (fitting hooks draw as
   before). Old recipes are unchanged.
+- **The corner + a decision maker (6 Dec):** Dean: "a strong model as the
+  decision maker ... based on all past information ... don't need to ask me".
+  Planning / moonshot / daily runs ask the advisor tool before changing the
+  mix and log each call in `clipper/decisions.md`. First call: the square
+  ring fill made viewers think of the old bouncing screensaver logo, so
+  `recipe["corner"]` (ring fill, `CornerSim` / `CornerPainter`): a plain
+  rectangle bounces in straight lines in the square box, changes colour and
+  leaves a see-through stamp on every wall, grows a little, and ends when it
+  hits a corner exactly (both walls within `C_TOL`, after `C_MIN_T` 16 s);
+  then it floods the box ("CORNER!"). Near misses (`C_NEAR`) pop "SO CLOSE!"
+  with a swoosh; `ok` needs 2+ of them first (~6% of seeds, `pick_seed` tries
+  240, ~25 s to make). Never named or a logo: viewers fill in the memory.
 - **Pause (28 Nov):** Dean thought the channel was soft-locked again
   and asked to stop posting until Monday: `BALLS_PAUSE_UNTIL` (Mon 30 Nov
   00:00 SA) makes `_balls_autopilot_tick` only run the daily learning

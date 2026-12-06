@@ -6,106 +6,10 @@
   "Thu 3 Dec plan (4-7 Dec). The report lags ~2 days (Analytics), so 30 Nov - 2 Dec videos aren't judged yet; Monday's run judges them.",
   "Double down: ring fill daily at 15:00 (circle + square, new palette each day). Keep: crash box, zen, shrink. Stopped: burst/plain boxes with sticker looks at 08:00 (1-2k), squish machines (press/gears/syringe ~1.2k). Overflow gets one last slot (7 Dec).",
   "28-29 Nov (paused) the channel fell to 2-3k views/day: old hits don't carry views, new videos do -- so post every day without gaps.",
-  "6 Dec: the square ring fill broke out (32k in 24 h, 94.8% avg watched, 316 likes; comments about the gaps and the DVD-logo corner). Series: square again 6 Dec 15:00 and a no-gap square 7 Dec 15:00."
+  "6 Dec: the square ring fill broke out (32k in 24 h, 94.8% avg watched, 316 likes; comments about the gaps and the DVD-logo corner). Series: square again 6 Dec 15:00 and a no-gap square 7 Dec 15:00.",
+  "6 Dec (advisor): squares capped at 6-7 Dec, then judged; 'the corner' ring fill variant 8 Dec 15:00; pipes / card waterfall / maze walk wait; Snake-fills-the-board is the next new build if one is needed."
  ],
  "slots": [
-  {
-   "at": "2026-12-03T08:00",
-   "format": "box",
-   "hook": "How many balls can it take before it crashes?",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "crash box follow-up (series)"
-  },
-  {
-   "at": "2026-12-03T12:00",
-   "format": "custom",
-   "file": "clipper/planned/tautochrone_256.mp4",
-   "title": "Which ball hits the bottom first? 🤯",
-   "description": "Pick a number before they drop 👇\n\nEvery ball on this curve reaches the bottom at the same moment, wherever it starts. It's real physics: the curve is a cycloid, also called the tautochrone (\"same time\" curve), found by Christiaan Huygens in 1659. Each swing doubles the balls, 8 to 256. Still the same moment.\n\n#Shorts #physics #satisfying #simulation",
-   "why": "moonshot: tautochrone (real physics, 'which one is first?' with a twist answer: all at once). 1M+ niche videos pose one question with a moment of truth; this has 6 of them, doubles to 256 and asks for a pick in the comments. Rendered in the sandbox."
-  },
-  {
-   "at": "2026-12-03T15:00",
-   "format": "ringfill",
-   "hook": "Will it fill the circle this time?",
-   "recipe": {
-    "palette": 0
-   },
-   "why": "ring fill series day 4 (Thursday's run replans from here)"
-  },
-  {
-   "at": "2026-12-03T20:00",
-   "format": "shrink",
-   "hook": "Bigger every bounce until it can't move",
-   "recipe": {
-    "hot_start": false
-   },
-   "why": "shrink"
-  },
-  {
-   "at": "2026-12-04T08:00",
-   "format": "box",
-   "hook": "Guess when the game freezes",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "crash box: the only box hit since 22 Nov (23.6k); burst boxes sat at 1-2k"
-  },
-  {
-   "at": "2026-12-04T15:00",
-   "format": "ringfill",
-   "hook": "Will the circle ever be full?",
-   "recipe": {
-    "palette": 1
-   },
-   "why": "ring fill series: our two biggest videos (69.5k, 58.6k)"
-  },
-  {
-   "at": "2026-12-04T20:00",
-   "format": "zen",
-   "hook": "Only one gets out. Which one?",
-   "recipe": {
-    "hot_start": false
-   },
-   "why": "zen: 10-15k hits in Nov, kept as the third leg"
-  },
-  {
-   "at": "2026-12-05T08:00",
-   "format": "shrink",
-   "hook": "Bigger every bounce until it's stuck",
-   "recipe": {
-    "hot_start": false
-   },
-   "why": "shrink: 10.5k best, 59% stayed; one more look"
-  },
-  {
-   "at": "2026-12-05T15:00",
-   "format": "ringfill",
-   "hook": "Can one square fill them all?",
-   "recipe": {
-    "shape": "square",
-    "palette": 5
-   },
-   "why": "ring fill series, the square twist again (fresh palette)"
-  },
-  {
-   "at": "2026-12-05T20:00",
-   "format": "box",
-   "hook": "Three in for every one out. Can it fill?",
-   "recipe": {
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "plain square box, no hot start"
-  },
   {
    "at": "2026-12-06T08:00",
    "format": "zen",
@@ -162,6 +66,37 @@
    "format": "overflow",
    "hook": "Will it spill over the top?",
    "why": "overflow: best of the squish kinds (4.3k); one last chance before it's dropped"
+  },
+  {
+   "at": "2026-12-08T08:00",
+   "format": "zen",
+   "hook": "Which one squeezes through first?",
+   "recipe": {
+    "hot_start": false
+   },
+   "why": "zen, keeps the day full until Monday's run replans"
+  },
+  {
+   "at": "2026-12-08T15:00",
+   "format": "ringfill",
+   "hook": "Will it ever hit the corner?",
+   "recipe": {
+    "corner": true,
+    "palette": 4
+   },
+   "why": "advisor decision 6 Dec: 'the corner' as a ring fill variant (viewers named the old bouncing screensaver under the 32k square). Hint, never named."
+  },
+  {
+   "at": "2026-12-08T20:00",
+   "format": "box",
+   "hook": "Guess the ball count when it freezes",
+   "recipe": {
+    "crash": true,
+    "burst": false,
+    "shape": "square",
+    "hot_start": false
+   },
+   "why": "crash box"
   }
  ]
 }
