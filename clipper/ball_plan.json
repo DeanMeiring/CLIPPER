@@ -5,7 +5,8 @@
   "Moonshot (Wed 2 Dec run): first moonshot = 'Which ball hits the bottom first?' tautochrone Short (planned file, Thu 3 Dec 12:00, a 4th video that day). Read its views / avg % watched / likes per view vs the ring fill ceiling (69.6k, 80.7% avg watched). If it beats the channel middle (~2k in 48 h), make it an app kind next week (cycloid lanes, doubling at turning points, exact s = A cos wt) and try variants (brachistochrone race: straight vs curve vs cycloid, 'pick the fastest'). If it flops, try the growing-cog idea Dean sent as inspo on 1 Dec. vidIQ was out of credits: research was web search + our own report.",
   "Thu 3 Dec plan (4-7 Dec). The report lags ~2 days (Analytics), so 30 Nov - 2 Dec videos aren't judged yet; Monday's run judges them.",
   "Double down: ring fill daily at 15:00 (circle + square, new palette each day). Keep: crash box, zen, shrink. Stopped: burst/plain boxes with sticker looks at 08:00 (1-2k), squish machines (press/gears/syringe ~1.2k). Overflow gets one last slot (7 Dec).",
-  "28-29 Nov (paused) the channel fell to 2-3k views/day: old hits don't carry views, new videos do -- so post every day without gaps."
+  "28-29 Nov (paused) the channel fell to 2-3k views/day: old hits don't carry views, new videos do -- so post every day without gaps.",
+  "6 Dec: the square ring fill broke out (32k in 24 h, 94.8% avg watched, 316 likes; comments about the gaps and the DVD-logo corner). Series: square again 6 Dec 15:00 and a no-gap square 7 Dec 15:00."
  ],
  "slots": [
   {
@@ -117,11 +118,12 @@
   {
    "at": "2026-12-06T15:00",
    "format": "ringfill",
-   "hook": "It never stops filling",
+   "hook": "Square inside a square inside a square",
    "recipe": {
-    "palette": 6
+    "shape": "square",
+    "palette": 4
    },
-   "why": "ring fill series, Sunday 15:00 (the slot with most hits)"
+   "why": "series: 'Can one square fill them all?' (5 Dec) did 32k in 24 h, 94.8% avg watched, 316 likes -- same idea next day, rainbow palette"
   },
   {
    "at": "2026-12-06T20:00",
@@ -147,11 +149,13 @@
   {
    "at": "2026-12-07T15:00",
    "format": "ringfill",
-   "hook": "Will the last circle fit?",
+   "hook": "No gaps this time. Can one square fill it all?",
    "recipe": {
-    "palette": 0
+    "shape": "square",
+    "palette": 6,
+    "gap": 0
    },
-   "why": "ring fill series"
+   "why": "series part 3, answering the top comment (8 likes): 'it didn't fill the square completely because there are spaces between' -- gapless squares"
   },
   {
    "at": "2026-12-07T20:00",
