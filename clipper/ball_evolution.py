@@ -1018,6 +1018,8 @@ def _parts(recipe: dict):
         return ball_crowd.parts(recipe)
     if recipe.get("format") == "ringfill":
         from clipper import ball_ringfill
+        if recipe.get("corner"):
+            return ball_ringfill.CornerSim, ball_ringfill.CornerPainter
         return ball_ringfill.RingFillSim, ball_ringfill.RingFillPainter
     if recipe.get("format") == "territory":
         from clipper import ball_territory
@@ -1105,6 +1107,8 @@ def pick_seed(recipe: dict, tries: int = 48, workers: int | None = None, log=pri
     import multiprocessing
 
     workers = workers or max(1, min(4, os.cpu_count() or 2))
+    if recipe.get("format") == "ringfill" and recipe.get("corner"):
+        tries = max(tries, 240)      # a corner after near misses, in time: only some seeds
     if recipe.get("format") in ("center", "spikes", "zen"):
         # the crowned picture wins / the ball survives on only some seeds,
         # and these simulate in ~0.1 s, so try many more
@@ -1729,6 +1733,11 @@ def publish_text(recipe: dict) -> dict:
     if fmt in ("press", "gears", "syringe"):
         from clipper import ball_squish
         return ball_squish.publish_text(recipe)
+    if fmt == "ringfill" and recipe.get("corner"):
+        return {"title": recipe["hook"][:100],
+                "description": ("It bounces in straight lines, changes colour on every wall and leaves a mark. "
+                                "Will it ever hit the corner exactly?\n\nWho else remembers waiting for this? 👇"
+                                "\n\n#satisfying #nostalgia #bouncing")}
     if fmt == "ringfill":
         return {"title": recipe["hook"][:100],
                 "description": ("A circle bounces and grows a little with every bounce. When it fills the space it "

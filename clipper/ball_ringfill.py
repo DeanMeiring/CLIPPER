@@ -315,3 +315,204 @@ class RingFillPainter:
             d.text((W // 2, 1710), self.recipe.get("ending") or "FULL!", font=f, fill=(247, 214, 110), anchor="mm",
                    stroke_width=6, stroke_fill=(0, 0, 0))
         return im
+
+
+# --- The corner (6 Dec) ------------------------------------------------------
+# Dean: the square ring fill reminded viewers of the old bouncing screensaver
+# logo ("I love it how it touches the corner..."). recipe["corner"] = True:
+# a plain rectangle (no logo, no name) bounces straight like that screensaver,
+# changes colour on every wall and leaves a stamp of itself, growing a little
+# each time, until it hits a corner exactly; then it floods the box. The title
+# only asks about the corner; viewers name the memory themselves. The seed
+# picker keeps runs where it nearly hits a corner a few times first.
+C_HW, C_HH = 74.0, 46.0          # starting half-size (the old logo's ~1.6:1 box)
+C_SPEED = 430.0                  # px/s, straight lines like the screensaver
+C_GROW = 0.035                   # each wall: +3.5% of the room left ...
+C_MAX = 0.78                     # ... up to this share of the box
+C_TOL = 1 / 90                   # both walls inside this many seconds = a corner hit
+C_NEAR = 0.12                    # inside this = a near miss ("so close")
+C_MIN_T = 16.0                   # no corner hit counts before this
+C_NEARS = 2                      # near misses wanted before the hit
+CORNER_HOOKS = ["Will it ever hit the corner?", "Wait for the corner...", "Every wall changes its colour. Corner next?",
+                "How long until it hits the corner?"]
+
+
+class CornerSim(RingFillSim):
+    """A rectangle bouncing in the square box (half-side F_R0) like the old
+    screensaver; ``sfx`` taps per wall, "end" on the corner hit."""
+
+    def __init__(self, recipe: dict):
+        self.recipe = recipe
+        self.rng = random.Random(f"corner-{recipe['seed']}")
+        self.t = 0.0
+        self.square = True
+        self.n = 1
+        self.chain = [(None, "the corner"), (None, "corner")]
+        self.R = F_R0
+        self.round = 0
+        self.locked = []
+        self.sfx = []
+        self.events = []
+        self.unlocked_at = {0: 0.0}
+        self.best = 0
+        self.spawned = 1
+        self.done_at = None
+        self.bounces = 0
+        self.hw, self.hh = C_HW, C_HH
+        self.thw, self.thh = C_HW, C_HH
+        self.x = F_CX + self.rng.uniform(-200, 200)
+        self.y = F_CY + self.rng.uniform(-200, 200)
+        a = self.rng.uniform(0.55, 1.0) * self.rng.choice([1, -1]) + self.rng.choice([0, math.pi])
+        self.vx, self.vy = C_SPEED * math.cos(a), C_SPEED * math.sin(a)
+        self.stamps: list = []           # (x, y, hw, hh, colour index, t)
+        self.near: list = []             # times of near misses
+        self.last_x = self.last_y = -9.0
+        self.max_gap = 0.0
+        self._last_hit = 0.0
+        self.corner = None               # (x, y) of the hit
+        self.ok = False
+
+    def step(self):
+        dt = 1 / FPS
+        self.t += dt
+        if self.done_at is not None:
+            return
+        for _ in range(12):
+            if self._move(dt / 12):
+                break
+        if self.t > SECONDS_CAP - END_HOLD - 0.1 and self.done_at is None:
+            self.done_at = self.t
+
+    def _move(self, dt) -> bool:
+        k = min(1.0, dt * F_EASE)
+        self.hw += (self.thw - self.hw) * k
+        self.hh += (self.thh - self.hh) * k
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        lx, ly = F_R0 - self.hw, F_R0 - self.hh
+        dx, dy = self.x - F_CX, self.y - F_CY
+        hx = abs(dx) >= lx and dx * self.vx > 0
+        hy = abs(dy) >= ly and dy * self.vy > 0
+        if hx:
+            self.vx = -self.vx
+            self.last_x = self.t
+        if hy:
+            self.vy = -self.vy
+            self.last_y = self.t
+        self.x = F_CX + max(-lx, min(lx, dx))
+        self.y = F_CY + max(-ly, min(ly, dy))
+        if not (hx or hy):
+            return False
+        self.max_gap = max(self.max_gap, self.t - self._last_hit)
+        self._last_hit = self.t
+        gap = abs(self.last_x - self.last_y)
+        if gap <= C_TOL and self.t >= C_MIN_T:
+            # a corner: snap it exactly into the corner it reached
+            self.x = F_CX + math.copysign(lx, dx)
+            self.y = F_CY + math.copysign(ly, dy)
+            self.corner = (self.x, self.y)
+            self.stamps.append((self.x, self.y, self.hw, self.hh, self.bounces, self.t))
+            self.sfx.append((self.t, "end", 0))
+            self.done_at = self.t
+            self.unlocked_at[1] = self.t
+            self.best = 1
+            self.ok = len(self.near) >= C_NEARS
+            return True
+        if gap <= C_NEAR and gap > C_TOL and (not self.near or self.t - self.near[-1] > 1.0):
+            self.near.append(self.t)
+            self.sfx.append((self.t, "near", 0))
+        self.bounces += 1
+        self.stamps.append((self.x, self.y, self.hw, self.hh, self.bounces, self.t))
+        room_w, room_h = F_R0 * C_MAX - self.thw, F_R0 * C_MAX / 1.6 - self.thh
+        self.thw += max(0.0, room_w) * C_GROW
+        self.thh += max(0.0, room_h) * C_GROW
+        self.sfx.append((self.t, "tap", min(1.0, self.hw / (F_R0 * C_MAX))))
+        return False
+
+    def music_track(self, n: int) -> np.ndarray:
+        """The ring fill's taps and end thump, plus a soft rising "ooh" swoosh
+        on a near miss (numpy, ours)."""
+        mix = super().music_track(n)
+        g = np.random.default_rng(int(self.recipe.get("seed") or 0) + 7)
+        for et, kind, _v in self.sfx:
+            if kind != "near":
+                continue
+            a0 = int(et * SR)
+            ts = np.arange(int(SR * 0.5)) / SR
+            noise = np.convolve(g.normal(0, 1, len(ts)), np.ones(25) / 25, "same")
+            w = noise * np.sin(np.pi * ts / 0.5) * 0.35
+            seg = mix[a0:a0 + len(w)]
+            seg += w[:len(seg)].astype(np.float32)
+        return mix
+
+
+class CornerPainter(RingFillPainter):
+    def __init__(self, recipe: dict):
+        super().__init__(recipe)
+        self.trail = None
+        self.trail_n = 0
+
+    def _col(self, i: int) -> tuple:
+        pal = PALETTES[int(self.recipe.get("palette") or 4) % len(PALETTES)]
+        return pal[i % len(pal)]
+
+    def _box(self) -> Image.Image:
+        if self.trail is None:
+            self.trail = Image.new("RGB", (W, H), (8, 8, 10))
+            d = ImageDraw.Draw(self.trail)
+            R0 = F_R0 + 8
+            d.rectangle([F_CX - R0, F_CY - R0, F_CX + R0, F_CY + R0], outline=(95, 85, 70), width=3)
+        return self.trail
+
+    def frame(self, sim: CornerSim) -> Image.Image:
+        base = self._box()
+        if self.trail_n < len(sim.stamps):          # stamps stay: the box slowly fills with colour
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            d = ImageDraw.Draw(ov)
+            for x, y, hw, hh, i, _t in sim.stamps[self.trail_n:]:
+                c = self._col(i)
+                d.rectangle([x - hw, y - hh, x + hw, y + hh], fill=c + (70,), outline=c + (200,), width=3)
+            base = Image.alpha_composite(base.convert("RGBA"), ov).convert("RGB")
+            self.trail = base
+            self.trail_n = len(sim.stamps)
+        im = base.copy()
+        d = ImageDraw.Draw(im)
+        c = self._col(sim.bounces)
+        if sim.done_at is not None:
+            age = sim.t - sim.done_at
+            # the hit: the box floods with its colour from the corner
+            if age > 0.15:
+                k = min(1.0, (age - 0.15) / 0.6)
+                cx, cy = sim.corner
+                r = k * 2 * 2 * F_R0
+                fl = Image.new("L", (W, H), 0)
+                ImageDraw.Draw(fl).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+                box = Image.new("L", (W, H), 0)
+                ImageDraw.Draw(box).rectangle([F_CX - F_R0, F_CY - F_R0, F_CX + F_R0, F_CY + F_R0], fill=255)
+                from PIL import ImageChops
+                im.paste(Image.new("RGB", (W, H), c), (0, 0), ImageChops.multiply(fl, box))
+            if age < 0.12:
+                d.rectangle([F_CX - F_R0 - 14, F_CY - F_R0 - 14, F_CX + F_R0 + 14, F_CY + F_R0 + 14],
+                            outline=(255, 250, 235), width=10)
+        x0, y0 = sim.x - sim.hw, sim.y - sim.hh
+        d.rounded_rectangle([x0, y0, sim.x + sim.hw, sim.y + sim.hh], radius=10, fill=c,
+                            outline=(250, 250, 250), width=4)
+        hook = self.recipe.get("hook") or CORNER_HOOKS[0]
+        f_hook = self.f_hook
+        if f_hook.getlength(hook) > W - 80:
+            f_hook = self._fit.get(hook) or self._fit.setdefault(
+                hook, _font(max(36, int(64 * (W - 80) / f_hook.getlength(hook)))))
+        d.text((W // 2, 300), hook, font=f_hook, fill=(240, 228, 205), anchor="mm")
+        near = sum(1 for t in sim.near if t <= sim.t)
+        d.text((W // 2, 1600), f"Bounces {sim.bounces}   ·   So close {near}", font=self.f_count,
+               fill=(150, 140, 120), anchor="mm")
+        for t in sim.near:                          # "SO CLOSE" pops for a moment
+            if 0 <= sim.t - t < 0.7:
+                d.text((W // 2, 420), "SO CLOSE!", font=self.f_count, fill=(255, 200, 90), anchor="mm",
+                       stroke_width=4, stroke_fill=(0, 0, 0))
+        if sim.done_at is not None and sim.t - sim.done_at > 0.25:
+            k = min(1.0, (sim.t - sim.done_at - 0.25) / 0.2)
+            f = self.f_end if k >= 1 else _font(int(60 + 44 * k))
+            d.text((W // 2, 1710), self.recipe.get("ending") or "CORNER!", font=f, fill=(247, 214, 110),
+                   anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
+        return im
