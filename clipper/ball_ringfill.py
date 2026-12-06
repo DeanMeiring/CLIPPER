@@ -67,14 +67,16 @@ def ringfill_recipe(recipe: dict) -> dict:
     return recipe
 
 
-def rounds_for(r0: float = F_R0) -> list:
-    """The radius of the space at the start of every round."""
+def rounds_for(r0: float = F_R0, gap: float = F_GAP) -> list:
+    """The radius of the space at the start of every round. ``gap`` is the
+    dark line between locked rings (recipe["gap"]; 0 = no gaps, 6 Dec: the
+    top comment under the 32k square said it never filled because of them)."""
     out, R = [], r0
     while True:
         out.append(R)
         if R < F_LAST:
             return out
-        R -= max(F_BAND_MIN, F_BAND * R) + F_GAP
+        R -= max(F_BAND_MIN, F_BAND * R) + gap
 
 
 def colour(recipe: dict, k: int, n: int) -> tuple:
@@ -91,7 +93,7 @@ class RingFillSim:
         self.rng = random.Random(f"ringfill-{recipe['seed']}")
         self.t = 0.0
         self.square = recipe.get("shape") == "square"
-        self.plan = rounds_for()
+        self.plan = rounds_for(gap=float(recipe.get("gap", F_GAP)))
         self.n = len(self.plan)
         self.chain = [(None, f"circle {i + 1}") for i in range(self.n + 1)]   # (render's info: the rounds)
         self.R = F_R0
@@ -242,6 +244,7 @@ class RingFillPainter:
         self.bg = Image.new("RGB", (W, H), (8, 8, 10))
         d = ImageDraw.Draw(self.bg)
         self.f_hook = _font(64)
+        self._fit: dict = {}
         self.f_count = _font(46)
         self.f_end = _font(104)
         self.layer = None
@@ -298,7 +301,12 @@ class RingFillPainter:
             c = colour(self.recipe, sim.round, sim.n)
             self._circle(im, sim.x, sim.y, sim.r, c, square=sim.square)
         d = ImageDraw.Draw(im)
-        d.text((W // 2, 300), self.recipe.get("hook") or HOOKS[0], font=self.f_hook, fill=(240, 228, 205), anchor="mm")
+        hook = self.recipe.get("hook") or HOOKS[0]
+        f_hook = self.f_hook
+        if f_hook.getlength(hook) > W - 80:     # a long hook shrinks to fit (fitting ones draw as before)
+            f_hook = self._fit.get(hook) or self._fit.setdefault(
+                hook, _font(max(36, int(64 * (W - 80) / f_hook.getlength(hook)))))
+        d.text((W // 2, 300), hook, font=f_hook, fill=(240, 228, 205), anchor="mm")
         d.text((W // 2, 1600), f"{'Square' if sim.square else 'Circle'} {min(sim.round + 1, sim.n)}", font=self.f_count, fill=(150, 140, 120),
                anchor="mm")
         if sim.done_at is not None and sim.t - sim.done_at > 0.25:

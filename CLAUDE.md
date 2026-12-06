@@ -2000,6 +2000,13 @@ sections below about those features describe the archived code.
   fills. Circle recipes are byte-identical (hash-checked on 3). The
   fallback `BALLS_DROP_CYCLE` drops the squish machines (median 1.2k) and
   `BALLS_DROP_DEBUT` is empty.
+- **Square series + no gaps (6 Dec):** "Can one square fill them all?" (5 Dec,
+  square ring fill) did 32k in 24 h, 94.8% average watched, 316 likes; the
+  top comment said it never filled "because there are spaces in between each
+  squares". `recipe["gap"]` (px between locked rings, default `F_GAP` 4)
+  lets a plan slot make a gapless one (`"gap": 0`, fills the square solid);
+  a hook too wide for the frame now shrinks to fit (fitting hooks draw as
+  before). Old recipes are unchanged.
 - **Pause (28 Nov):** Dean thought the channel was soft-locked again
   and asked to stop posting until Monday: `BALLS_PAUSE_UNTIL` (Mon 30 Nov
   00:00 SA) makes `_balls_autopilot_tick` only run the daily learning
