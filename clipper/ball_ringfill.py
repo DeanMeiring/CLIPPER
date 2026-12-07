@@ -513,6 +513,8 @@ class CornerPainter(RingFillPainter):
         if sim.done_at is not None and sim.t - sim.done_at > 0.25:
             k = min(1.0, (sim.t - sim.done_at - 0.25) / 0.2)
             f = self.f_end if k >= 1 else _font(int(60 + 44 * k))
-            d.text((W // 2, 1710), self.recipe.get("ending") or "CORNER!", font=f, fill=(247, 214, 110),
+            end = self.recipe.get("ending")
+            end = "CORNER!" if not end or end == "FULL!" else end     # ringfill_recipe sets "FULL!"
+            d.text((W // 2, 1710), end, font=f, fill=(247, 214, 110),
                    anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
         return im

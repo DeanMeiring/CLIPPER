@@ -309,6 +309,15 @@ def _variant(rec: dict) -> str:
         out.append("loop end")
     if rec.get("hot_start"):
         out.append("hot start")
+    if rec.get("format") == "ringfill":         # 7 Dec: tell the ring fill variants apart
+        if rec.get("corner"):
+            out.append("corner")
+        elif rec.get("shape") == "square":
+            out.append("square")
+        if rec.get("gap") == 0:
+            out.append("no gaps")
+        if rec.get("palette") is not None:
+            out.append(f"palette {rec['palette']}")
     return ", ".join(out)
 
 
