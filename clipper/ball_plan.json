@@ -10,7 +10,8 @@
   "Mon 7 Dec plan (9-11 Dec, advisor's call): 15:00 is the ring fill family with a different variant each day (circle / square / circle); a second corner only after the first's numbers (compare its avg % watched to ring fill's ~90%; if low, speed it up before dropping it). 08:00 / 20:00: boxes (crash and '+3' alternate) and shrink. No zen after 8 Dec until the 4 and 6 Dec ones read; overflow ended 7 Dec.",
   "30 Nov - 2 Dec posted fallback videos, not the plan (the plan push came after that night's remake, no version bump): judge the plan from 3 Dec.",
   "Moonshot (for Wed): the tautochrone landed at the channel middle (1.7k), so it doesn't become a kind; sharpen the ring fill family, no new mechanic.",
-  "7 Dec 12:15 SA: paused until 8 Dec 07:30. Dean saw the 08:00 shrink at 7 views after 4 h (yesterday's 20:00 crash box: 9.9k in 16 h). Today's 15:00 and 20:00 don't post; the no-gap square moved to 8 Dec 08:00 (zen dropped, it was paused after 8 Dec anyway)."
+  "7 Dec 12:15 SA: paused until 8 Dec 07:30. Dean saw the 08:00 shrink at 7 views after 4 h (yesterday's 20:00 crash box: 9.9k in 16 h). Today's 15:00 and 20:00 don't post; the no-gap square moved to 8 Dec 08:00 (zen dropped, it was paused after 8 Dec anyway).",
+  "8 Dec: the 15:00 corner didn't post (YouTube login dropped, reconnected by 20:00); it moves to 9 Dec 15:00 in place of the circle ring fill."
  ],
  "slots": [
   {
@@ -85,11 +86,13 @@
   {
    "at": "2026-12-09T15:00",
    "format": "ringfill",
-   "hook": "Circles all the way to the middle",
+   "hook": "Will it ever hit the corner?",
    "recipe": {
-    "palette": 3
+    "corner": true,
+    "palette": 4,
+    "ending": "CORNER!"
    },
-   "why": "ring fill family at 15:00: circle (5 videos, median 26k)"
+   "why": "the corner, moved from 8 Dec 15:00 (didn't post: the YouTube login had dropped)"
   },
   {
    "at": "2026-12-09T20:00",
