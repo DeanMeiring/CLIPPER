@@ -11,7 +11,8 @@
   "30 Nov - 2 Dec posted fallback videos, not the plan (the plan push came after that night's remake, no version bump): judge the plan from 3 Dec.",
   "Moonshot (for Wed): the tautochrone landed at the channel middle (1.7k), so it doesn't become a kind; sharpen the ring fill family, no new mechanic.",
   "7 Dec 12:15 SA: paused until 8 Dec 07:30. Dean saw the 08:00 shrink at 7 views after 4 h (yesterday's 20:00 crash box: 9.9k in 16 h). Today's 15:00 and 20:00 don't post; the no-gap square moved to 8 Dec 08:00 (zen dropped, it was paused after 8 Dec anyway).",
-  "8 Dec: the 15:00 corner didn't post (YouTube login dropped, reconnected by 20:00); it moves to 9 Dec 15:00 in place of the circle ring fill."
+  "8 Dec: the 15:00 corner didn't post (YouTube login dropped, reconnected by 20:00); it moves to 9 Dec 15:00 in place of the circle ring fill.",
+  "Moonshot (Wed 9 Dec): last week's tautochrone got 1.7k, 48.9% stayed, 64.6% avg watched (channel middle). This week: recipe start_r (big first circle) on a gapless circle ring fill, 11 Dec 12:00 extra slot. Judge its stayed % against ring fill's ~50%; if clearly higher, make start_r the default for ring fill."
  ],
  "slots": [
   {
@@ -144,6 +145,17 @@
     "hot_start": false
    },
    "why": "'+3' box"
+  },
+  {
+   "at": "2026-12-11T12:00",
+   "format": "ringfill",
+   "hook": "It won't stop until the whole circle is full",
+   "recipe": {
+    "start_r": 200,
+    "gap": 0,
+    "palette": 4
+   },
+   "why": "moonshot: ring fill with a big bold first frame (a large ring already bouncing instead of a dot) and no gaps. Ring fill keeps 80-95% watched but only ~50% get past the first second; 1M Shorts keep 70-90% there."
   },
   {
    "at": "2026-12-11T15:00",

@@ -2019,6 +2019,11 @@ sections below about those features describe the archived code.
   then it floods the box ("CORNER!"). Near misses (`C_NEAR`) pop "SO CLOSE!"
   with a swoosh; `ok` needs 2+ of them first (~6% of seeds, `pick_seed` tries
   240, ~25 s to make). Never named or a logo: viewers fill in the memory.
+- **Big first frame (9 Dec, moonshot):** ring fill holds 80-95% watched but
+  only ~50% stay past the first second, and the first frame is a dot in an
+  empty circle. `recipe["start_r"]` makes the first circle start that big
+  (px radius; later rounds start at `F_START` as before), so the opening
+  frame is a large ring already bouncing. Without the field nothing changes.
 - **Pause (28 Nov):** Dean thought the channel was soft-locked again
   and asked to stop posting until Monday: `BALLS_PAUSE_UNTIL` (Mon 30 Nov
   00:00 SA) makes `_balls_autopilot_tick` only run the daily learning
