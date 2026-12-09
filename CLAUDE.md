@@ -2024,6 +2024,12 @@ sections below about those features describe the archived code.
   empty circle. `recipe["start_r"]` makes the first circle start that big
   (px radius; later rounds start at `F_START` as before), so the opening
   frame is a large ring already bouncing. Without the field nothing changes.
+- **No "breathing" (9 Dec):** viewers commented that a sound "breathes"
+  (a Russian comment: "who is sighing there"). Dean: keep the taps, remove
+  the rest. Ring fill's lock / end sound is now the thump only (the
+  low-passed noise whoosh is gone), the corner's near-miss swoosh is gone,
+  and autopilot videos get `recipe["bed"] = "off"` (no rain / air / hush
+  noise bed). Don't add noise whooshes back.
 - **Pause (28 Nov):** Dean thought the channel was soft-locked again
   and asked to stop posting until Monday: `BALLS_PAUSE_UNTIL` (Mon 30 Nov
   00:00 SA) makes `_balls_autopilot_tick` only run the daily learning
