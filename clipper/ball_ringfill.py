@@ -111,6 +111,8 @@ class RingFillSim:
     def _spawn(self):
         self.x, self.y = float(F_CX), float(F_CY)
         self.r = self.target = F_START
+        if self.round == 0 and self.recipe.get("start_r"):   # 9 Dec moonshot: a big, bold first frame
+            self.r = self.target = float(self.recipe["start_r"])
         a = self.rng.uniform(0, 2 * math.pi)
         sp = F_SPEED * (1 + F_SPEEDUP * self.round)
         self.vx, self.vy = sp * math.cos(a), sp * math.sin(a)
