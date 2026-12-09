@@ -14,7 +14,7 @@ raises the circle's target size and it grows into it over ~0.15 s, so it
 swells smoothly instead of jumping. Each locked ring is as thick as a share
 of the space it filled (`F_BAND`), so the rounds get quicker toward the end.
 The sound (``music_track``) is ours, numpy only: a tap on each bounce that
-gets deeper as the circle grows, a thump + whoosh when one locks in, a
+gets deeper as the circle grows, a thump when one locks in (no whoosh since 9 Dec), a
 longer one on the last.
 """
 from __future__ import annotations
@@ -229,9 +229,8 @@ class RingFillSim:
                 ts = np.arange(int(SR * d)) / SR
                 f = 110 * np.exp(-ts * 4) + 42
                 thump = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-ts * (5 if kind == "lock" else 2.5))
-                noise = np.convolve(g.normal(0, 1, len(ts)), np.ones(40) / 40, "same")
-                whoosh = noise * np.sin(np.pi * np.minimum(1, ts / d)) * 0.5
-                w = (thump * 0.8 + whoosh * 0.6) * 0.6
+                # 9 Dec: no noise whoosh under the thump -- viewers heard it as breathing
+                w = thump * 0.8 * 0.6
             seg = mix[a0:a0 + len(w)]
             seg += w[:len(seg)].astype(np.float32)
         peak = float(np.abs(mix).max()) or 1.0
@@ -437,7 +436,7 @@ class CornerSim(RingFillSim):
         mix = super().music_track(n)
         g = np.random.default_rng(int(self.recipe.get("seed") or 0) + 7)
         for et, kind, _v in self.sfx:
-            if kind != "near":
+            if kind != "near" or True:      # 9 Dec: the near-miss swoosh is gone too (sounded like a breath)
                 continue
             a0 = int(et * SR)
             ts = np.arange(int(SR * 0.5)) / SR

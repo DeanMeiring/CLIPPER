@@ -663,6 +663,8 @@ def _balls_make(vid: str) -> None:
                                                    recipe["seed"])
     if fmt != "merge" and fmt not in ball_evolution.NO_PACK:
         recipe["bed"] = settings.get("bed") or "auto"
+        if opts.get("auto"):
+            recipe["bed"] = "off"   # 9 Dec: viewers heard the airy noise beds as breathing; taps only
     planned = _balls_plan().get(opts.get("slot") or "") if opts.get("auto") else None
     if planned and planned.get("format") == fmt:
         recipe.update(planned.get("recipe") or {})      # e.g. shape, style, crash
@@ -3129,7 +3131,7 @@ def balls_remake_upcoming() -> dict:
 # every made video that hasn't posted yet, once (Dean, 20 Nov: "I don't have
 # to go press a button because I forget"). Small fixes leave it alone, so
 # the queued videos aren't made again for nothing.
-BALLS_LOOK_VERSION = "2026-12-09 ring fill start_r moonshot"
+BALLS_LOOK_VERSION = "2026-12-09 no breathing sounds"
 
 
 def _balls_auto_remake() -> Optional[dict]:
