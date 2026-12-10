@@ -21,3 +21,8 @@ asks the advisor before changing the mix, and logs the call here (newest first).
   new kind; new kinds start near 1.2k. Squares only 6-7 Dec, then judge.
   Pipes / card waterfall / maze walk wait; Snake-fills-the-board next if a new
   build is needed. Never name or show the DVD logo: viewers fill it in.
+
+## 10 Dec (Thu planning run)
+- Square ring fill becomes the daily 15:00 series, always gapless, a new palette each day: squares 39.8k / 85.8k / 56k (gapless, still ~670 views/h); plain circle ring fills died at ~200 views three times running (27 Nov, 3 Dec, 4 Dec), so no more plain circle slots (the 11 Dec moonshot circle stays as its own test).
+- Zen gets one slot back (10 Dec 20:00) after the 24.6k "Only one gets out"; shrink every other day; crash box daily.
+- Second corner waits for Monday (first one 2.9k in 11 h).
