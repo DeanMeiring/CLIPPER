@@ -10,7 +10,8 @@
   "Mon 7 Dec plan (9-11 Dec, advisor's call): 15:00 is the ring fill family with a different variant each day (circle / square / circle); a second corner only after the first's numbers (compare its avg % watched to ring fill's ~90%; if low, speed it up before dropping it). 08:00 / 20:00: boxes (crash and '+3' alternate) and shrink. No zen after 8 Dec until the 4 and 6 Dec ones read; overflow ended 7 Dec.",
   "Moonshot (for Wed): the tautochrone landed at the channel middle (1.7k), so it doesn't become a kind; sharpen the ring fill family, no new mechanic.",
   "Moonshot (Wed 9 Dec): last week's tautochrone got 1.7k, 48.9% stayed, 64.6% avg watched (channel middle). This week: recipe start_r (big first circle) on a gapless circle ring fill, 11 Dec 12:00 extra slot. Judge its stayed % against ring fill's ~50%; if clearly higher, make start_r the default for ring fill.",
-  "Thu 10 Dec plan (10-13 Dec): the square is the series now (5 Dec 39.8k, 6 Dec 85.8k, 8 Dec gapless 56k and still climbing at ~670 views/h) while the last three plain circle ring fills died at ~200 views (27 Nov, 3 Dec, 4 Dec: near-identical titles and look to the circle hits). So: no plain circle slots (11 Dec 15:00 circle -> square), one gapless square a day at 15:00 with a palette it hasn't had (2, 3, 0, 1) and a fresh title. The 11 Dec 12:00 moonshot circle (start_r) stays: it tests the first frame. Crash box daily (7.2k / 15.6k / 18.2k), '+3' box and shrink every other day, zen back once (4 Dec 'Only one gets out' 24.6k). The corner (9 Dec): 2.9k in 11 h, ~270/h; a second corner waits for Monday's read."
+  "Thu 10 Dec plan (10-13 Dec): the square is the series now (5 Dec 39.8k, 6 Dec 85.8k, 8 Dec gapless 56k and still climbing at ~670 views/h) while the last three plain circle ring fills died at ~200 views (27 Nov, 3 Dec, 4 Dec: near-identical titles and look to the circle hits). So: no plain circle slots (11 Dec 15:00 circle -> square), one gapless square a day at 15:00 with a palette it hasn't had (2, 3, 0, 1) and a fresh title. The 11 Dec 12:00 moonshot circle (start_r) stays: it tests the first frame. Crash box daily (7.2k / 15.6k / 18.2k), '+3' box and shrink every other day, zen back once (4 Dec 'Only one gets out' 24.6k). The corner (9 Dec): 2.9k in 11 h, ~270/h; a second corner waits for Monday's read.",
+  "10 Dec daily check: the corner reached 12.2k / 238 likes in 30 h, so a second corner takes 12 Dec 08:00 (the shrink slot). Today: crash box 1.8k in 13 h, square 2.6k in 6 h (~440/h), zen 0.5k in 1 h."
  ],
  "slots": [
   {
@@ -91,12 +92,14 @@
   },
   {
    "at": "2026-12-12T08:00",
-   "format": "shrink",
-   "hook": "Grows every bounce. Where does it stop?",
+   "format": "ringfill",
+   "hook": "Will it finally hit the corner this time?",
    "recipe": {
-    "hot_start": false
+    "corner": true,
+    "palette": 6,
+    "ending": "CORNER!"
    },
-   "why": "shrink every other day (15k / 4.5k / 4k)"
+   "why": "corner part 2: 9 Dec 'Will it ever hit the corner?' 12.2k in 30 h with 238 likes (2% like rate, double the squares'); replaces the shrink (9 Dec shrink 1.5k)"
   },
   {
    "at": "2026-12-12T15:00",

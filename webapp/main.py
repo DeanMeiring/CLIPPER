@@ -3131,7 +3131,7 @@ def balls_remake_upcoming() -> dict:
 # every made video that hasn't posted yet, once (Dean, 20 Nov: "I don't have
 # to go press a button because I forget"). Small fixes leave it alone, so
 # the queued videos aren't made again for nothing.
-BALLS_LOOK_VERSION = "2026-12-10 plan: square series"
+BALLS_LOOK_VERSION = "2026-12-10 plan: corner part 2"
 
 
 def _balls_auto_remake() -> Optional[dict]:
