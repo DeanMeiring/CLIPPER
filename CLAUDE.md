@@ -2097,6 +2097,28 @@ sections below about those features describe the archived code.
   posts until then (learning still runs) -- set it with a direct push when
   the numbers look soft-locked (new videos stuck at a few views for hours,
   every video flat in Realtime).
+- **The bot checks itself (11 Dec):** the 21:10 daily check used to be a
+  wake-up of the long channel session, which re-read its whole history
+  each evening (~1.3M tokens a check). `clipper/ball_selfcheck.py` now does
+  the mechanical part in the app, from the tick: once a day after
+  `BALLS_SELFCHECK_AT` (21:00 SA; a missed day runs at the next wake-up)
+  it checks every slot of the day (plan, else the settings' times) as
+  posted / waiting / paused / failed / no_video, Ranked Earth's YouTube +
+  Reel, and from `report.json` the breakouts (6-72 h old, 3x the recent
+  median views per hour, 5k+), flop runs (a kind's last 3 videos 48 h+
+  old all under 25% of the median) and the soft-lock signal (newest 2
+  videos 6-48 h old under 300 views AND yesterday's channel views under
+  40% of the week's average). One `[selfcheck] {json}` log line +
+  `_balls/selfcheck.json` (`GET/POST /api/balls/selfcheck`). Sunday 18:00
+  SA: `[weekly-summary] {json}` (subs vs the 1,000 goal and the pace it
+  needs, net subs and views vs the week before, best 3, worst 3, kind
+  medians, biggest vs 1M) + `_balls/weekly.json` (`GET/POST
+  /api/balls/weekly`). **To read it:** Railway get-logs, filter
+  "selfcheck" or "weekly-summary", limit 5. Only one new ntfy alert, within
+  Dean's rule: a slot that never got a video. Breakouts, flops and the
+  soft lock are reported, never applied; `BALLS_AUTO_PAUSE=1` (off by
+  default) lets a suspected soft lock pause the autopilot 24 h itself
+  (`_balls/auto_pause.json`, honoured with the plan's `pause_until`).
 - **How the channel session works (29 Nov):** Dean: "be intentional about
   judgment" and use this chat for the checks. Every scheduled run (daily
   21:10 check, Mon/Thu 02:00 plan + report, Wed 02:00 moonshot, 1st/15th
