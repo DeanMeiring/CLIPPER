@@ -32,6 +32,7 @@ from pydantic import BaseModel
 
 from clipper import ball_songs
 from clipper import ball_alerts
+from clipper import ball_selfcheck
 from clipper import earth_channel
 from clipper import earth_topics
 from clipper import ball_channel
@@ -2561,6 +2562,107 @@ def _balls_learn_bg(reason: str, claimed: bool = False) -> None:
         st["running"] = False
 
 
+# ---- the bot's own daily check + weekly summary (11 Dec 2026) ---------------
+# These used to be a Claude Code session's 21:10 wake-up, which re-read its
+# whole history every evening. The app now works out the same answer from
+# its own store, plan and report.json (clipper/ball_selfcheck.py) and prints
+# one "[selfcheck]" line a day and one "[weekly-summary]" line a week.
+BALLS_SELFCHECK_AT = os.environ.get("BALLS_SELFCHECK_AT") or "21:00"     # SA time
+BALLS_WEEKLY_AT = (6, 18)       # Sunday 18:00 SA
+_balls_selfcheck_file = BASE_DIR / "_balls" / "selfcheck.json"
+_balls_weekly_file = BASE_DIR / "_balls" / "weekly.json"
+_balls_selfcheck_state_file = BASE_DIR / "_balls" / "selfcheck_state.json"
+_balls_auto_pause_file = BASE_DIR / "_balls" / "auto_pause.json"
+
+
+def _balls_read_json(f: Path) -> Optional[dict]:
+    try:
+        return json.loads(f.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _balls_auto_pause() -> float:
+    """The self-check's own pause (only with BALLS_AUTO_PAUSE=1), as a
+    timestamp; 0 without one."""
+    return float((_balls_read_json(_balls_auto_pause_file) or {}).get("until") or 0.0)
+
+
+def _balls_day_slots(s: dict, day: datetime.date) -> List[str]:
+    """The day's posting slots: the plan's when the plan has that day, else
+    the settings' times (the same rule _balls_slots_ahead uses)."""
+    plan = _balls_plan()
+    times = sorted(k[11:] for k in plan if k[:10] == day.isoformat()) or _balls_slot_times(s)
+    return [f"{day.isoformat()}T{t}" for t in times]
+
+
+def _balls_selfcheck_run(day: datetime.date, now: datetime.datetime) -> dict:
+    s = _balls.settings()
+    tz = _balls_tz()
+    es = _earth.settings()
+    pause = max(BALLS_PAUSE_UNTIL, _balls_plan_pause(), _balls_auto_pause())
+    out = ball_selfcheck.daily_check(
+        day, _balls_day_slots(s, day), _balls.videos(),
+        ball_selfcheck.earth_status(_earth.videos(), day, now, bool(es.get("autopilot")),
+                                    bool(es.get("instagram", True))),
+        _balls_read_json(_balls.root / "report.json"), now, tz, pause)
+    # ntfy, only for what Dean allowed there (a video that didn't go out):
+    # a slot that never got a video at all. Failed uploads and missed Ranked
+    # Earth posts already alert from the tick.
+    for p in out["dropvolve"]:
+        if p["status"] == "no_video":
+            _balls_alert(f"novideo-{p['slot']}", "Dropvolve: a video didn't go out",
+                         f"The {p['slot']} slot never got a video (nothing was made for it).")
+    if (out.get("softlock") or {}).get("suspected") and os.environ.get("BALLS_AUTO_PAUSE") == "1" \
+            and _balls_auto_pause() < time.time():
+        until = time.time() + 24 * 3600
+        _balls_write_json(_balls_auto_pause_file, {"until": until, "set_at": time.time(), "why": out["softlock"]})
+        out["auto_paused_until"] = datetime.datetime.fromtimestamp(until, tz).isoformat(timespec="minutes")
+    _balls_write_json(_balls_selfcheck_file, out)
+    print(f"{ball_selfcheck.SELFCHECK_TAG} " + json.dumps(out, ensure_ascii=False, separators=(",", ":")),
+          flush=True)
+    return out
+
+
+def _balls_weekly_run(now: datetime.datetime) -> Optional[dict]:
+    report = _balls_read_json(_balls.root / "report.json")
+    if not report:
+        return None
+    out = ball_selfcheck.weekly_summary(report, now)
+    _balls_write_json(_balls_weekly_file, out)
+    print(f"{ball_selfcheck.WEEKLY_TAG} " + json.dumps(out, ensure_ascii=False, separators=(",", ":")), flush=True)
+    return out
+
+
+def _balls_selfcheck_maybe(now: datetime.datetime) -> None:
+    """From the tick: today's check once it's past BALLS_SELFCHECK_AT, or a
+    missed day's check at the next wake-up (the app sleeps between slots);
+    the weekly summary once per Sunday evening (or the next wake after it).
+    Never raises: a check must not break posting."""
+    try:
+        st = _balls_read_json(_balls_selfcheck_state_file) or {}
+        today = now.date()
+        hh, mm = (int(x) for x in BALLS_SELFCHECK_AT.split(":"))
+        day = None
+        if now.time() >= datetime.time(hh, mm) and st.get("daily") != today.isoformat():
+            day = today
+        elif (st.get("daily") or "") < (today - datetime.timedelta(days=1)).isoformat():
+            day = today - datetime.timedelta(days=1)
+        if day:
+            st["daily"] = day.isoformat()
+            _balls_write_json(_balls_selfcheck_state_file, st)
+            _balls_selfcheck_run(day, now)
+        wd, wh = BALLS_WEEKLY_AT
+        sunday = today - datetime.timedelta(days=(today.weekday() - wd) % 7)
+        due = datetime.datetime.combine(sunday, datetime.time(wh, 0), tzinfo=now.tzinfo)
+        if now >= due and st.get("weekly") != sunday.isoformat():
+            st["weekly"] = sunday.isoformat()
+            _balls_write_json(_balls_selfcheck_state_file, st)
+            _balls_weekly_run(now)
+    except Exception:
+        traceback.print_exc()
+
+
 def _balls_learn_due(s: dict) -> bool:
     if not s.get("learn") or _balls_learn_state["running"] or time.time() - _balls_learn_state["tried"] < 3 * 3600:
         return False
@@ -2673,6 +2775,39 @@ def balls_report() -> FileResponse:
     return FileResponse(f, media_type="application/json", filename="dropvolve-report.json")
 
 
+@protected.get("/api/balls/selfcheck")
+def balls_selfcheck() -> dict:
+    """The latest daily self-check (ball_selfcheck.daily_check)."""
+    out = _balls_read_json(_balls_selfcheck_file)
+    if not out:
+        raise HTTPException(404, "No self-check yet: it runs once a day after "
+                                 f"{BALLS_SELFCHECK_AT} SA, or POST here to run it now.")
+    return out
+
+
+@protected.post("/api/balls/selfcheck")
+def balls_selfcheck_now() -> dict:
+    now = datetime.datetime.now(_balls_tz())
+    return _balls_selfcheck_run(now.date(), now)
+
+
+@protected.get("/api/balls/weekly")
+def balls_weekly() -> dict:
+    """The latest weekly summary (ball_selfcheck.weekly_summary)."""
+    out = _balls_read_json(_balls_weekly_file)
+    if not out:
+        raise HTTPException(404, "No weekly summary yet: it runs on Sunday evenings, or POST here.")
+    return out
+
+
+@protected.post("/api/balls/weekly")
+def balls_weekly_now() -> dict:
+    out = _balls_weekly_run(datetime.datetime.now(_balls_tz()))
+    if not out:
+        raise HTTPException(409, "No report.json yet: press 🧠 Learn now first.")
+    return out
+
+
 @protected.post("/api/balls/learn")
 def balls_learn_now() -> dict:
     if not _youtube_token_stores[BALLS_PROFILE].is_connected():
@@ -2709,7 +2844,8 @@ def _balls_autopilot_tick(reason: str = "loop") -> dict:
         s = _balls.settings()
         if not s.get("autopilot"):
             return {"autopilot": False}
-        pause = max(BALLS_PAUSE_UNTIL, _balls_plan_pause())
+        _balls_selfcheck_maybe(datetime.datetime.now(_balls_tz()))
+        pause = max(BALLS_PAUSE_UNTIL, _balls_plan_pause(), _balls_auto_pause())
         if time.time() < pause:
             # Dean (28 Nov): the channel looked soft-locked again, so no
             # posting or making until Monday; the daily numbers still come in.
