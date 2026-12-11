@@ -2114,7 +2114,10 @@ sections below about those features describe the archived code.
   needs, net subs and views vs the week before, best 3, worst 3, kind
   medians, biggest vs 1M) + `_balls/weekly.json` (`GET/POST
   /api/balls/weekly`). **To read it:** Railway get-logs, filter
-  "selfcheck" or "weekly-summary", limit 5. Only one new ntfy alert, within
+  "selfcheck" or "weekly-summary", limit 5. The waker runs at 19:05 UTC
+  (21:05 SA) for it since 11 Dec (cron `5 6,7,8,10,13,15,18,19 * * *`):
+  **planning runs that rewrite the waker cron must keep 19 UTC** (without
+  it the check still runs, at the next morning's wake-up). Only one new ntfy alert, within
   Dean's rule: a slot that never got a video. Breakouts, flops and the
   soft lock are reported, never applied; `BALLS_AUTO_PAUSE=1` (off by
   default) lets a suspected soft lock pause the autopilot 24 h itself
