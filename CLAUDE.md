@@ -2265,6 +2265,7 @@ sections below about those features describe the archived code.
 - First live fetch (1 Dec): life expectancy #1 Kuwait 84.6 (2024) -- the
   World Bank's (UN WPP) figure; Monaco / San Marino / Hong Kong are higher
   but outside the ranked set. Correct per the source, so allowed.
+- Topics (12 Dec check-in): `cities` and `no_trees` removed (their #1 is always a tie at 100% / 0%, so they only ever skipped). Added `pop_growing` / `shrinking` (SP.POP.GROW) and `few_women` (SP.POP.TOTL.FE.ZS), in the vein of the best maps (fewest babies 3.3k, emptiest 2.6k / 88% watched); the weakest were most people (580) and no electricity (639). Watch the logs for "skipped" on the new ones.
 - Not built yet: stock-footage intro, weekly long compilation.
 
 ## Instagram posting (Oct 2026)
