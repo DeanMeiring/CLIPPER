@@ -122,8 +122,19 @@ def _centre(polys):
 
 def plan(spec):
     """Rows in fill order with their shapes / dots, colours and times."""
-    world = {iso: (name, polys) for iso, name, polys in load_world() if iso}
-    world_ll = {iso: rings for iso, name, rings in load_world(lonlat=True) if iso}
+    # Some codes cover several shapes (AUS: Australia + Ashmore and Cartier +
+    # Indian Ocean Ter.). Use the country's own (largest) shape; the small
+    # territories stay grey. A plain dict let the last tiny island win, so
+    # Australia's mainland was never drawn at all.
+    def main_shapes(items):
+        best = {}
+        for iso, name, polys in items:
+            if iso and (iso not in best or sum(map(len, polys)) > sum(map(len, best[iso][1]))):
+                best[iso] = (name, polys)
+        return best
+
+    world = main_shapes(load_world())
+    world_ll = {iso: rings for iso, (name, rings) in main_shapes(load_world(lonlat=True)).items()}
     rows = []
     for r in spec["rows"]:
         polys = world.get(r["iso"], (None, None))[1]
@@ -144,7 +155,9 @@ def plan(spec):
     times = [HOOK + 0.4 + ((i / max(1, fill_n - 1)) ** 0.75) * FILL for i in range(fill_n)] + TOP3
     for r, t in zip(rows, times):
         r["t"] = t
-    others = [polys for iso, name, polys in load_world() if iso not in {r["iso"] for r in rows}]
+    drawn = {r["iso"] for r in rows}
+    others = [polys for iso, name, polys in load_world()
+              if iso not in drawn or polys != world[iso][1]]
     return rows, others
 
 
