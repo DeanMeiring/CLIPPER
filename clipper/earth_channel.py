@@ -142,7 +142,8 @@ class Earth:
 
     def taken(self) -> set:
         return {v["slot"] for v in self.videos() if v.get("slot") and v.get("status") != "error"
-                and not (v.get("hidden") and not (v.get("youtube") or {}).get("video_id"))}
+                and not (v.get("hidden") and not (v.get("youtube") or {}).get("video_id"))
+                and not (v.get("youtube") or {}).get("removed")}
 
     def next_free_slot(self, now: Optional[datetime.datetime] = None) -> datetime.datetime:
         now = now or datetime.datetime.now(_tz())
@@ -258,6 +259,36 @@ class Earth:
         self.log(f"[earth] uploaded {vid} ({v['topic']}) as {yid}, public {when.isoformat()}")
         return self.update(vid, lambda x: x.update(status="scheduled" if publish_at else "posted", youtube=yt,
                                                    slot=when.isoformat() if not publish_at else x["slot"]))
+
+    def _check_removed(self) -> None:
+        """Scheduled, not yet public maps that are gone from YouTube (deleted in
+        Studio, e.g. a map with wrong data) are hidden and marked removed, so
+        their slot is free and the next make fills it."""
+        waiting = [v for v in self.videos() if v.get("status") == "scheduled" and not v.get("hidden")
+                   and (v.get("youtube") or {}).get("video_id")
+                   and (v["youtube"].get("public_at") or 0) > time.time()]
+        if not waiting or time.time() - getattr(self, "_removed_checked", 0) < 3600:
+            return
+        self._removed_checked = time.time()
+        token = self.token_store.get_valid_access_token()
+        if not token:
+            return
+        import requests
+        ids = [v["youtube"]["video_id"] for v in waiting]
+        try:
+            resp = requests.get("https://www.googleapis.com/youtube/v3/videos",
+                                params={"part": "id", "id": ",".join(ids)},
+                                headers={"Authorization": f"Bearer {token}"}, timeout=15)
+            resp.raise_for_status()
+            there = {item["id"] for item in resp.json().get("items") or []}
+        except Exception as e:
+            self.log(f"[earth] couldn't check scheduled maps on YouTube: {e}")
+            return
+        for v in waiting:
+            if v["youtube"]["video_id"] not in there:
+                self.update(v["id"], lambda x: x.update(hidden=True, youtube=dict(x["youtube"], removed=True)))
+                self.log(f"[earth] {v['id']} ({v.get('topic')}) was deleted on YouTube; its slot "
+                         f"{v['slot']} is free again")
 
     def _alert(self, title: str, msg: str, key: str = ALERT_KEY) -> None:
         ball_alerts.send(self.alert_file, key, title, msg)
@@ -405,6 +436,8 @@ class Earth:
                     new = self.next_free_slot(now)
                     self.update(v["id"], lambda x: x.update(slot=new.isoformat()))
                     self.log(f"[earth] {v['id']} missed {slot:%d %b %H:%M}, moved to {new:%d %b %H:%M}")
+        # a scheduled map deleted in YouTube Studio gives its slot back (checked hourly, 1 unit)
+        self._check_removed()
         # a made map from before a look fix is set aside, so it's made again
         for v in self.videos():
             if v.get("status") == "ready" and not v.get("hidden") and v.get("map_version") != MAP_VERSION:
