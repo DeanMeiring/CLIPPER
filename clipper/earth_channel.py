@@ -35,6 +35,9 @@ from clipper import ball_alerts, earth_photos, earth_topics, instagram, youtube_
 TZ = "Africa/Johannesburg"
 KEEP_DAYS = 3
 AHEAD_H = 30            # upload (scheduled) once the slot is this close
+# Bump when a fix changes how maps look: made-but-not-uploaded maps of an
+# older version are set aside and made again (13 Dec: Australia was missing).
+MAP_VERSION = "2026-12-13 australia"
 LATE_H = 3              # a slot that passed less than this ago still posts, public at once
 MAKE_TIMEOUT = 15 * 60
 ALERT_KEY = "earth-youtube"
@@ -190,6 +193,7 @@ class Earth:
         (d / "spec.json").write_text(json.dumps(spec, ensure_ascii=False))
         text = earth_topics.publish_text(spec)
         video = {"id": vid, "topic": topic["id"], "slot": slot.isoformat(), "status": "making", "made": time.time(),
+                 "map_version": MAP_VERSION,
                  "title": text["title"], "description": text["description"], "years": spec["years"],
                  "countries": len(spec["rows"]),
                  "top3": [r["name"] + " " + r["label"] for r in reversed(spec["rows"][-3:])]}
@@ -401,6 +405,11 @@ class Earth:
                     new = self.next_free_slot(now)
                     self.update(v["id"], lambda x: x.update(slot=new.isoformat()))
                     self.log(f"[earth] {v['id']} missed {slot:%d %b %H:%M}, moved to {new:%d %b %H:%M}")
+        # a made map from before a look fix is set aside, so it's made again
+        for v in self.videos():
+            if v.get("status") == "ready" and not v.get("hidden") and v.get("map_version") != MAP_VERSION:
+                self.update(v["id"], lambda x: x.update(hidden=True, hidden_reason="old map version"))
+                self.log(f"[earth] {v['id']} ({v.get('topic')}) set aside: made before {MAP_VERSION}")
         # 2. make the next one
         waiting = [v for v in self.videos() if v.get("status") in ("ready", "making") and not v.get("hidden")]
         if not waiting:             # even with posting off: one made video waits to be checked
