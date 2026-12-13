@@ -85,11 +85,12 @@ FORMATS: Dict[str, Callable[[float], str]] = {
 }
 
 
-def T(id, codes, title, q1, q2, sub, fmt, top="high", ends=("lower", "higher")):
+def T(id, codes, title, q1, q2, sub, fmt, top="high", ends=("lower", "higher"), max=None):
     """One map. ``top`` "high": #1 is the biggest value; "low": the smallest.
-    ``ends`` names the two ends of the colour key (last place, #1)."""
+    ``ends`` names the two ends of the colour key (last place, #1). ``max``:
+    a value above it is a data glitch (Fiji 574 phones per 100), left out."""
     return {"id": id, "codes": [codes] if isinstance(codes, str) else list(codes), "title": title,
-            "q1": q1, "q2": q2, "sub": sub, "fmt": fmt, "top": top, "ends": ends}
+            "q1": q1, "q2": q2, "sub": sub, "fmt": fmt, "top": top, "ends": ends, "max": max}
 
 
 TOPICS: List[dict] = [
@@ -129,7 +130,7 @@ TOPICS: List[dict] = [
       "THE YOUNGEST POPULATION?",
       "share of people under 15", "pct", ends=("older", "younger")),
     T("phones", "IT.CEL.SETS.P2", "Where do people have the most phones?", "WHERE DO PEOPLE HAVE",
-      "THE MOST PHONES?", "mobile subscriptions per 100 people", "per100", ends=("fewer", "more")),
+      "THE MOST PHONES?", "mobile subscriptions per 100 people", "per100", ends=("fewer", "more"), max=300),
     T("farmland", "AG.LND.ARBL.ZS", "Which country is mostly farmland?", "WHICH COUNTRY IS", "MOSTLY FARMLAND?",
       "share of land that is farmed (arable)", "pct", ends=("less", "more")),
     T("economy", "NY.GDP.MKTP.CD", "Which country has the biggest economy?", "WHICH COUNTRY HAS",
@@ -275,6 +276,12 @@ def fetch(topic: dict, requests, cache_dir: Optional[Path] = None,
             log(f"[earth] {topic['id']}: {code} failed: {e}")
             continue
         vals = {iso: v for iso, v in latest_values(rows, today).items() if pops.get(iso, 0) >= MIN_POP}
+        if topic.get("max") is not None:
+            bad = {iso: v for iso, v in vals.items() if v[0] > topic["max"]}
+            if bad:
+                log(f"[earth] {topic['id']}: left out as data glitches: "
+                    + ", ".join(f"{iso} {v[0]:g} ({v[1]})" for iso, v in bad.items()))
+                vals = {iso: v for iso, v in vals.items() if iso not in bad}
         if len(vals) >= MIN_COUNTRIES:
             used = code
             break
