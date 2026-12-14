@@ -2030,6 +2030,13 @@ sections below about those features describe the archived code.
   low-passed noise whoosh is gone), the corner's near-miss swoosh is gone,
   and autopilot videos get `recipe["bed"] = "off"` (no rain / air / hush
   noise bed). Don't add noise whooshes back.
+- **No music; new sounds need Dean's OK (14 Dec):** after auditioning
+  free tracks (all "a bit weird") Dean said leave the music: no songs, and
+  no generated tunes (the `claude/melody-bounce` branch stays unmerged).
+  Before ANY new or changed sound effect goes on a video (including from a
+  scheduled run), send him just the audio (SendUserFile) and a phone
+  notification ("Listen, I need your review on the audio"), then wait for
+  his go / no go. Never ship a sound change without that go.
 - **Pause (28 Nov):** Dean thought the channel was soft-locked again
   and asked to stop posting until Monday: `BALLS_PAUSE_UNTIL` (Mon 30 Nov
   00:00 SA) makes `_balls_autopilot_tick` only run the daily learning
