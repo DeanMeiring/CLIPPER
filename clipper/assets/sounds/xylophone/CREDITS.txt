@@ -1,0 +1,4 @@
+Xylophone notes (medium mallets, ff): Versilian Community Sample Library (VCSL)
+by Sam Gossner / Versilian Studios, https://github.com/sgossner/VCSL
+Licence: CC0 1.0 Universal (public domain dedication). Trimmed to 1 s mono,
+named by sounding MIDI note.

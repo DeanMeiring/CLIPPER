@@ -318,6 +318,10 @@ def _variant(rec: dict) -> str:
             out.append("no gaps")
         if rec.get("palette") is not None:
             out.append(f"palette {rec['palette']}")
+        if rec.get("start_r"):
+            out.append("big start")
+    if rec.get("melody"):                       # 14 Dec: melody bounce test
+        out.append(f"melody {rec['melody']}")
     return ", ".join(out)
 
 

@@ -1711,6 +1711,18 @@ def emoji_char(code: str) -> str:
 
 
 def publish_text(recipe: dict) -> dict:
+    out = _publish_text(recipe)
+    tune = recipe.get("melody")
+    if tune:                       # 14 Dec melody bounce: name the tune (public domain) + the samples
+        from clipper import ball_melody
+        name = ball_melody.NAMES.get(tune, tune.replace("_", " ").title())
+        out["description"] = (out["description"] + f"\n\nEvery bounce plays the next note of {name}. Did you "
+                              f"recognise it? 👇\nMusic: {name} (public domain), played on xylophone samples "
+                              f"from the Versilian Community Sample Library (CC0)")
+    return out
+
+
+def _publish_text(recipe: dict) -> dict:
     """A default title and description for YouTube. The title asks the hook
     question; nothing names the last item, so the reveal isn't spoiled."""
     pack = recipe.get("pack")

@@ -213,11 +213,17 @@ class RingFillSim:
         mix = np.zeros(n, np.float32)
         g = np.random.default_rng(int(self.recipe.get("seed") or 0))
         last = -1.0
+        tune = self.recipe.get("melody")
+        if tune:                            # 14 Dec: every bounce plays the tune's next note
+            from clipper import ball_melody
+            mix += ball_melody.track([et for et, kind, _v in self.sfx if kind == "tap"], tune, n)
         for et, kind, v in self.sfx:
             a0 = int(et * SR)
             if a0 >= n:
                 continue
             if kind == "tap":
+                if tune:                    # the xylophone note is the bounce sound
+                    continue
                 if et - last < 0.035:
                     continue
                 last = et
