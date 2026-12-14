@@ -1,5 +1,5 @@
 {
- "made": "2026-12-10T02:20 SA",
+ "made": "2026-12-14T02:15 SA",
  "notes": [
   "Moonshot (Wed run) may add one slot a day; keep its slots.",
   "Moonshot (Wed 2 Dec run): first moonshot = 'Which ball hits the bottom first?' tautochrone Short (planned file, Thu 3 Dec 12:00, a 4th video that day). Read its views / avg % watched / likes per view vs the ring fill ceiling (69.6k, 80.7% avg watched). If it beats the channel middle (~2k in 48 h), make it an app kind next week (cycloid lanes, doubling at turning points, exact s = A cos wt) and try variants (brachistochrone race: straight vs curve vs cycloid, 'pick the fastest'). If it flops, try the growing-cog idea Dean sent as inspo on 1 Dec. vidIQ was out of credits: research was web search + our own report.",
@@ -11,144 +11,135 @@
   "Moonshot (for Wed): the tautochrone landed at the channel middle (1.7k), so it doesn't become a kind; sharpen the ring fill family, no new mechanic.",
   "Moonshot (Wed 9 Dec): last week's tautochrone got 1.7k, 48.9% stayed, 64.6% avg watched (channel middle). This week: recipe start_r (big first circle) on a gapless circle ring fill, 11 Dec 12:00 extra slot. Judge its stayed % against ring fill's ~50%; if clearly higher, make start_r the default for ring fill.",
   "Thu 10 Dec plan (10-13 Dec): the square is the series now (5 Dec 39.8k, 6 Dec 85.8k, 8 Dec gapless 56k and still climbing at ~670 views/h) while the last three plain circle ring fills died at ~200 views (27 Nov, 3 Dec, 4 Dec: near-identical titles and look to the circle hits). So: no plain circle slots (11 Dec 15:00 circle -> square), one gapless square a day at 15:00 with a palette it hasn't had (2, 3, 0, 1) and a fresh title. The 11 Dec 12:00 moonshot circle (start_r) stays: it tests the first frame. Crash box daily (7.2k / 15.6k / 18.2k), '+3' box and shrink every other day, zen back once (4 Dec 'Only one gets out' 24.6k). The corner (9 Dec): 2.9k in 11 h, ~270/h; a second corner waits for Monday's read.",
-  "10 Dec daily check: the corner reached 12.2k / 238 likes in 30 h, so a second corner takes 12 Dec 08:00 (the shrink slot). Today: crash box 1.8k in 13 h, square 2.6k in 6 h (~440/h), zen 0.5k in 1 h."
+  "10 Dec daily check: the corner reached 12.2k / 238 likes in 30 h, so a second corner takes 12 Dec 08:00 (the shrink slot). Today: crash box 1.8k in 13 h, square 2.6k in 6 h (~440/h), zen 0.5k in 1 h.",
+  "Mon 14 Dec plan (14-17 Dec), 3 a day: 12:00 big-start circle (start_r: the 11 Dec moonshot did 36.8k where plain circles died at ~250, so start_r is how circles run now), 15:00 gapless square (series: 19.7k-28.7k a day; one big-start square 16 Dec as a test), 20:00 box alternating '+3' / crash. Stopped: corner (part 2 1.0k vs part 1 19.2k), zen (1.3k), shrink (1.9k), 08:00 boxes (2.4-3.3k; 20:00 boxes do better). Subs 634 -> 850 this week (+216): the goal needs ~9/day, we're at ~31/day."
  ],
  "slots": [
   {
-   "at": "2026-12-10T08:00",
+   "at": "2026-12-14T12:00",
+   "format": "ringfill",
+   "hook": "The big circle has to fill it all",
+   "recipe": {
+    "start_r": 200,
+    "gap": 0,
+    "palette": 0
+   },
+   "why": "big-start circle: 11 Dec moonshot 36.8k / 409 likes, the first circle hit since 1 Dec (plain circles died at ~250)"
+  },
+  {
+   "at": "2026-12-14T15:00",
+   "format": "ringfill",
+   "hook": "Square by square, no gaps left",
+   "recipe": {
+    "shape": "square",
+    "gap": 0,
+    "palette": 5
+   },
+   "why": "square series: 10-13 Dec 19.7k / 23.6k / 28.7k / 9.1k in 11 h"
+  },
+  {
+   "at": "2026-12-14T20:00",
    "format": "box",
-   "hook": "Count the balls before it freezes",
+   "hook": "One escapes, three jump back in",
+   "recipe": {
+    "shape": "square",
+    "hot_start": false
+   },
+   "why": "'+3' box (9 Dec 11.4k)"
+  },
+  {
+   "at": "2026-12-15T12:00",
+   "format": "ringfill",
+   "hook": "Will one big circle fill every gap?",
+   "recipe": {
+    "start_r": 220,
+    "gap": 0,
+    "palette": 1
+   },
+   "why": "big-start circle"
+  },
+  {
+   "at": "2026-12-15T15:00",
+   "format": "ringfill",
+   "hook": "Can the squares reach the very middle?",
+   "recipe": {
+    "shape": "square",
+    "gap": 0,
+    "palette": 4
+   },
+   "why": "square series"
+  },
+  {
+   "at": "2026-12-15T20:00",
+   "format": "box",
+   "hook": "At how many balls does it freeze?",
    "recipe": {
     "crash": true,
     "burst": false,
     "shape": "square",
     "hot_start": false
    },
-   "why": "crash box: 3 Dec 11.1k"
+   "why": "crash box (20:00 ones 6.3k / 7.4k)"
   },
   {
-   "at": "2026-12-10T15:00",
+   "at": "2026-12-16T12:00",
    "format": "ringfill",
-   "hook": "Square after square until there's no room",
+   "hook": "Starts huge. Can it still fill the circle?",
+   "recipe": {
+    "start_r": 200,
+    "gap": 0,
+    "palette": 2
+   },
+   "why": "big-start circle"
+  },
+  {
+   "at": "2026-12-16T15:00",
+   "format": "ringfill",
+   "hook": "This square starts huge. Can it fill it all?",
+   "recipe": {
+    "shape": "square",
+    "gap": 0,
+    "palette": 6,
+    "start_r": 220
+   },
+   "why": "test: big first frame on the square series (checked through pick_seed: fills in ~23 s)"
+  },
+  {
+   "at": "2026-12-16T20:00",
+   "format": "box",
+   "hook": "Three back in for every ball that escapes",
+   "recipe": {
+    "shape": "square",
+    "hot_start": false
+   },
+   "why": "'+3' box"
+  },
+  {
+   "at": "2026-12-17T12:00",
+   "format": "ringfill",
+   "hook": "It starts big. Will the middle fill?",
+   "recipe": {
+    "start_r": 200,
+    "gap": 0,
+    "palette": 3
+   },
+   "why": "big-start circle"
+  },
+  {
+   "at": "2026-12-17T15:00",
+   "format": "ringfill",
+   "hook": "Every square fits. Or does it?",
    "recipe": {
     "shape": "square",
     "gap": 0,
     "palette": 2
    },
-   "why": "square series (gapless 56k, 6 Dec 85.8k); green palette, new to squares"
+   "why": "square series"
   },
   {
-   "at": "2026-12-10T20:00",
-   "format": "zen",
-   "hook": "Only one escapes. Pick yours now",
-   "recipe": {
-    "hot_start": false
-   },
-   "why": "zen back once: 4 Dec 'Only one gets out. Which one?' 24.6k; the 6 Dec one 4k"
-  },
-  {
-   "at": "2026-12-11T08:00",
+   "at": "2026-12-17T20:00",
    "format": "box",
-   "hook": "Every ball that escapes brings 3 friends",
-   "recipe": {
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "'+3' box"
-  },
-  {
-   "at": "2026-12-11T12:00",
-   "format": "ringfill",
-   "hook": "It won't stop until the whole circle is full",
-   "recipe": {
-    "start_r": 200,
-    "gap": 0,
-    "palette": 4
-   },
-   "why": "moonshot: ring fill with a big bold first frame (a large ring already bouncing instead of a dot) and no gaps. Ring fill keeps 80-95% watched but only ~50% get past the first second; 1M Shorts keep 70-90% there."
-  },
-  {
-   "at": "2026-12-11T15:00",
-   "format": "ringfill",
-   "hook": "Can the squares close every gap?",
-   "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 3
-   },
-   "why": "was a plain circle: circles died at ~200 views 3 x in a row; square series, pink palette"
-  },
-  {
-   "at": "2026-12-11T20:00",
-   "format": "box",
-   "hook": "How full before the game gives up?",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "crash box"
-  },
-  {
-   "at": "2026-12-12T08:00",
-   "format": "ringfill",
-   "hook": "Will it finally hit the corner this time?",
-   "recipe": {
-    "corner": true,
-    "palette": 6,
-    "ending": "CORNER!"
-   },
-   "why": "corner part 2: 9 Dec 'Will it ever hit the corner?' 12.2k in 30 h with 238 likes (2% like rate, double the squares'); replaces the shrink (9 Dec shrink 1.5k)"
-  },
-  {
-   "at": "2026-12-12T15:00",
-   "format": "ringfill",
-   "hook": "One square fills it all. No gaps.",
-   "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 0
-   },
-   "why": "square series, sunset palette"
-  },
-  {
-   "at": "2026-12-12T20:00",
-   "format": "box",
-   "hook": "When does the game freeze? Guess first",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "crash box"
-  },
-  {
-   "at": "2026-12-13T08:00",
-   "format": "box",
-   "hook": "Each escape sends 3 more back",
-   "recipe": {
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "'+3' box"
-  },
-  {
-   "at": "2026-12-13T15:00",
-   "format": "ringfill",
-   "hook": "Will the last square fill the middle?",
-   "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 1
-   },
-   "why": "square series, ice palette; echoes 'The last circle fills the middle' 27k"
-  },
-  {
-   "at": "2026-12-13T20:00",
-   "format": "box",
-   "hook": "How many fit before it locks up?",
+   "hook": "Will it crash before it's full?",
    "recipe": {
     "crash": true,
     "burst": false,
