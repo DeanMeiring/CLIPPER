@@ -2603,7 +2603,7 @@ def _balls_selfcheck_run(day: datetime.date, now: datetime.datetime) -> dict:
     pause = max(BALLS_PAUSE_UNTIL, _balls_plan_pause(), _balls_auto_pause())
     out = ball_selfcheck.daily_check(
         day, _balls_day_slots(s, day), _balls.videos(),
-        ball_selfcheck.earth_status(_earth.videos(), day, now, bool(es.get("autopilot")),
+        ball_selfcheck.earth_status(_earth.videos(), day, now, bool(es.get("autopilot")) and not earth_channel.PAUSED,
                                     bool(es.get("instagram", True))),
         _balls_read_json(_balls.root / "report.json"), now, tz, pause)
     # ntfy, only for what Dean allowed there (a video that didn't go out):

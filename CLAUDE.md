@@ -2277,6 +2277,11 @@ sections below about those features describe the archived code.
 - Topics take `max` (a value above it is a World Bank glitch, left out and logged "left out as data glitches"): phones `max=300` (Fiji showed 574 per 100). Read the `[earth] <topic>: ... top 5` log line for each new topic before trusting it.
 - A scheduled map deleted in YouTube Studio (e.g. wrong data) gives its slot back: `Earth._check_removed` (hourly while one waits, 1 unit) marks it `youtube.removed` + hidden, `taken()` skips it, and the tick makes a new map for that slot. The app's scopes can't delete on YouTube, so a bad scheduled map is deleted by Dean in Studio.
 - Not built yet: stock-footage intro, weekly long compilation.
+- **Paused (15 Dec):** Dean: stop the map videos to save Railway and focus on
+  Dropvolve. `earth_channel.PAUSED = True` makes the tick do nothing (no
+  make, upload, Reel, report or alerts) and the selfcheck reports it "off";
+  the waker's 15 UTC hour was dropped. To resume: `PAUSED = False` and add
+  15 back to the waker cron.
 
 ## Instagram posting (Oct 2026)
 
