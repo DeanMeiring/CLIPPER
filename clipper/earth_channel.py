@@ -398,6 +398,8 @@ class Earth:
 
     # ---- the tick ---------------------------------------------------------
     def tick(self, reason: str = "loop") -> None:
+        if PAUSED:          # 15 Dec: Dean paused the channel to save Railway; nothing runs
+            return
         if not self._tick.acquire(blocking=False):
             return
         try:
@@ -489,6 +491,12 @@ class Earth:
                 self.log(f"[earth] upload of {v['id']} failed: {e}")
                 self._alert("Ranked Earth: upload failed", str(e)[:300])
             return          # one upload per tick
+
+
+# Dean, 15 Dec 2026: stop the map videos for now to save Railway usage and
+# focus on Dropvolve. While True the tick does nothing: no making, uploads,
+# Reels, report or alerts. Set back to False to resume.
+PAUSED = True
 
 
 def start_loop(earth: Earth) -> threading.Thread:
