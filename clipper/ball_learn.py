@@ -312,6 +312,8 @@ def _variant(rec: dict) -> str:
     if rec.get("format") == "ringfill":         # 7 Dec: tell the ring fill variants apart
         if rec.get("corner"):
             out.append("corner")
+        elif rec.get("walls"):
+            out.append("walls")
         elif rec.get("shape") == "square":
             out.append("square")
         if rec.get("gap") == 0:
