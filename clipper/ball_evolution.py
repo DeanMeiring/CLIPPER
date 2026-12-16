@@ -1020,6 +1020,8 @@ def _parts(recipe: dict):
         from clipper import ball_ringfill
         if recipe.get("corner"):
             return ball_ringfill.CornerSim, ball_ringfill.CornerPainter
+        if recipe.get("walls"):
+            return ball_ringfill.WallsSim, ball_ringfill.WallsPainter
         return ball_ringfill.RingFillSim, ball_ringfill.RingFillPainter
     if recipe.get("format") == "territory":
         from clipper import ball_territory
@@ -1062,6 +1064,8 @@ def good_end(recipe: dict) -> tuple:
         return (15.0, 34.0) if recipe.get("floor") else (18.0, 38.0)
     if recipe.get("format") == "survivor":
         return (20.0, 36.0)
+    if recipe.get("format") == "ringfill" and recipe.get("walls"):
+        return (8.0, 20.0)       # the walls variant is short on purpose, like the 14-32 s hits it follows
     if recipe.get("format") == "ringfill":
         return (18.0, 45.0)
     if recipe.get("format") == "overflow":
@@ -1109,6 +1113,8 @@ def pick_seed(recipe: dict, tries: int = 48, workers: int | None = None, log=pri
     workers = workers or max(1, min(4, os.cpu_count() or 2))
     if recipe.get("format") == "ringfill" and recipe.get("corner"):
         tries = max(tries, 240)      # a corner after near misses, in time: only some seeds
+    if recipe.get("format") == "ringfill" and recipe.get("walls"):
+        tries = max(tries, 48)       # 12+ walls before it's trapped, in time: about half the seeds
     if recipe.get("format") in ("center", "spikes", "zen"):
         # the crowned picture wins / the ball survives on only some seeds,
         # and these simulate in ~0.1 s, so try many more
@@ -1738,6 +1744,11 @@ def publish_text(recipe: dict) -> dict:
                 "description": ("It bounces in straight lines, changes colour on every wall and leaves a mark. "
                                 "Will it ever hit the corner exactly?\n\nWho else remembers waiting for this? 👇"
                                 "\n\n#satisfying #nostalgia #bouncing")}
+    if fmt == "ringfill" and recipe.get("walls"):
+        return {"title": recipe["hook"][:100],
+                "description": ("Every time the ball bounces, the path it just flew turns into a wall. "
+                                "The space keeps getting cut up until it's trapped.\n\nHow many walls did it "
+                                "take? 👇\n\n#satisfying #bouncingball #simulation")}
     if fmt == "ringfill":
         return {"title": recipe["hook"][:100],
                 "description": ("A circle bounces and grows a little with every bounce. When it fills the space it "

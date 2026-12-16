@@ -2030,6 +2030,20 @@ sections below about those features describe the archived code.
   low-passed noise whoosh is gone), the corner's near-miss swoosh is gone,
   and autopilot videos get `recipe["bed"] = "off"` (no rain / air / hush
   noise bed). Don't add noise whooshes back.
+- **Walls (16 Dec moonshot):** the 1M+ ball Shorts of Oct-Dec include "Every
+  bounce turns its path into a wall" (2.1M, 14 s) and "The ball builds the wall
+  from itself" (3.9M), both from ~3K-sub channels, and our ring fill hits hold
+  80-95% watched but only ~48% stay past the first second. `recipe["walls"]`
+  (ring fill, `WallsSim` / `WallsPainter`): a ball bounces in the square (or
+  circle); on every bounce the path it just flew becomes a wall, extended edge
+  to edge (`_ray`), so the box keeps getting cut; each part it's cut off from
+  floods with that wall's colour (painter `_seal`, a 1/3-size flood fill), the
+  camera eases in on its shrinking cell (`W_ZOOM_MAX` 3.5) and, once it's
+  trapped (free space under `(W_TRAP*r)^2` while bouncing 6x in 0.8 s), the
+  last cell floods, "TRAPPED!", and it zooms back out to the whole coloured box
+  (the first frame's view, for the loop). ~10-13 s videos (`good_end` 8-20,
+  `ok` = 12+ walls), ~17 s to make. Same taps and end thump as the ring fill
+  (no new sound). The circle tends to end in a thin sliver: plan squares.
 - **No music; new sounds need Dean's OK (14 Dec):** after auditioning
   free tracks (all "a bit weird") Dean said leave the music: no songs, and
   no generated tunes (the `claude/melody-bounce` branch stays unmerged).

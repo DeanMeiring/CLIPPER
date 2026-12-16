@@ -23,7 +23,7 @@ import math
 import random
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 from clipper.ball_evolution import FPS, H, SR, W, _font
 
@@ -518,4 +518,383 @@ class CornerPainter(RingFillPainter):
             end = "CORNER!" if not end or end == "FULL!" else end     # ringfill_recipe sets "FULL!"
             d.text((W // 2, 1710), end, font=f, fill=(247, 214, 110),
                    anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
+        return im
+
+
+# --- Walls (16 Dec moonshot) -------------------------------------------------
+# From the 1M+ ball Shorts of the last months ("Every bounce turns its path into a
+# wall" 2.1M at 14 s and "The ball builds the wall from itself" 3.9M, both from
+# 3K-subscriber channels, so the format carries them): recipe["walls"] = True --
+# a ball bounces in the big circle (or square) and the path it just flew becomes a
+# wall on every bounce, wall to wall, so the space keeps getting cut up until the
+# ball is trapped in a cell barely bigger than itself; that cell then floods with
+# colour. Same taps and end thump as the ring fill (no new sounds). Short on
+# purpose (~10-16 s): the hits it is modelled on are 14-32 s and loop.
+W_R = 17.0                      # the ball
+W_T = 9                         # a wall's thickness
+W_SPEED = 330.0                 # px/s
+W_SPEEDUP = 0.012               # each wall a little faster
+W_JIT = 0.3                     # random turn on a bounce (rad)
+W_Q = 3                         # the trap check works on a 1/3-size map
+W_TRAP = 2.4                    # trapped: the space left for its centre is under (W_TRAP * r)^2 ...
+W_ZOOM_MAX = 3.5                # the camera zooms in on the ball's cell, up to this ...
+W_ZOOM_PAD = 1.35               # ... with a margin around it
+W_ZOOM_BACK = 0.6               # s after the trap: back out to the whole box
+W_MIN_WALLS = 12                # a seed needs this many walls first (a busy, colourful cut-up)
+W_BUSY, W_BUSY_S = 6, 0.8       # ... and it bounced 6 times in the last 0.8 s (a real tight cell)
+WALLS_HOOKS = ["Every bounce becomes a wall. How long can it last?", "Its path turns into walls. Will it get stuck?",
+               "Every bounce builds a wall. Watch it trap itself", "Each bounce, a new wall. Where does it end up?"]
+
+
+def _ray(px: float, py: float, dx: float, dy: float, walls: list, square: bool) -> float:
+    """How far from (px, py) along (dx, dy) to the first wall's centre line or the edge."""
+    best = 1e9
+    for ax, ay, bx, by, *_ in walls:
+        ex, ey = bx - ax, by - ay
+        den = dx * ey - dy * ex
+        if abs(den) < 1e-9:
+            continue
+        t = ((ax - px) * ey - (ay - py) * ex) / den
+        u = ((ax - px) * dy - (ay - py) * dx) / den
+        if t > 1e-6 and -1e-6 <= u <= 1 + 1e-6:
+            best = min(best, t)
+    ox, oy = px - F_CX, py - F_CY
+    if square:
+        for o, d in ((ox, dx), (oy, dy)):
+            if abs(d) > 1e-9:
+                t = ((F_R0 if d > 0 else -F_R0) - o) / d
+                if t > 1e-6:
+                    best = min(best, t)
+    else:
+        b = ox * dx + oy * dy
+        c = ox * ox + oy * oy - F_R0 * F_R0
+        best = min(best, -b + math.sqrt(max(0.0, b * b - c)))
+    return best
+
+
+class WallsSim(RingFillSim):
+    """A ball whose path becomes a wall on every bounce, until it's trapped.
+    ``walls`` = (x1, y1, x2, y2, index, t); ``cell`` = the trapped cell as an
+    "L" mask at 1/W_Q size (set when it ends)."""
+
+    def __init__(self, recipe: dict):
+        self.recipe = recipe
+        self.rng = random.Random(f"walls-{recipe['seed']}")
+        self.t = 0.0
+        self.square = recipe.get("shape") == "square"
+        self.n = 1
+        self.chain = [(None, "walls"), (None, "trapped")]
+        self.R = F_R0
+        self.round = 0
+        self.locked = []
+        self.sfx = []
+        self.events = []
+        self.unlocked_at = {0: 0.0}
+        self.best = 0
+        self.spawned = 1
+        self.done_at = None
+        self.bounces = 0
+        self.r = self.target = W_R
+        self.x = F_CX + self.rng.uniform(-90, 90)
+        self.y = F_CY + self.rng.uniform(-90, 90)
+        a = self.rng.uniform(0, 2 * math.pi)
+        self.vx, self.vy = W_SPEED * math.cos(a), W_SPEED * math.sin(a)
+        self.walls: list = []
+        self.armed: list = []
+        self.lastp = (self.x, self.y)
+        self.max_gap = 0.0
+        self._last_hit = 0.0
+        self.cell = None
+        self.hits: list = []
+        self.ok = True
+
+    def step(self):
+        dt = 1 / FPS
+        self.t += dt
+        if self.done_at is not None:
+            return
+        for _ in range(10):
+            if self._move(dt / 10):
+                break
+        if self.t > SECONDS_CAP - END_HOLD - 0.1 and self.done_at is None:
+            self.done_at = self.t
+            self.ok = False
+
+    def _move(self, dt) -> bool:
+        r = self.r
+        self.x += self.vx * dt
+        self.y += self.vy * dt
+        n = None
+        ox, oy = self.x - F_CX, self.y - F_CY
+        if self.square:
+            lim = F_R0 - r
+            if abs(ox) >= lim and ox * self.vx > 0:
+                n = (-math.copysign(1.0, ox), 0.0)
+            elif abs(oy) >= lim and oy * self.vy > 0:
+                n = (0.0, -math.copysign(1.0, oy))
+            self.x = F_CX + max(-lim, min(lim, ox))
+            self.y = F_CY + max(-lim, min(lim, oy))
+        else:
+            d = math.hypot(ox, oy) or 1e-6
+            if d + r >= F_R0 and self.vx * ox + self.vy * oy > 0:
+                n = (-ox / d, -oy / d)
+                self.x, self.y = F_CX + ox / d * (F_R0 - r - 0.3), F_CY + oy / d * (F_R0 - r - 0.3)
+        reach = r + W_T / 2
+        for i, (ax, ay, bx, by, *_r) in enumerate(self.walls):
+            if self.x < min(ax, bx) - reach or self.x > max(ax, bx) + reach \
+                    or self.y < min(ay, by) - reach or self.y > max(ay, by) + reach:
+                if not self.armed[i]:
+                    self.armed[i] = True
+                continue
+            ex, ey = bx - ax, by - ay
+            u = max(0.0, min(1.0, ((self.x - ax) * ex + (self.y - ay) * ey) / ((ex * ex + ey * ey) or 1e-9)))
+            qx, qy = ax + u * ex, ay + u * ey
+            dd = math.hypot(self.x - qx, self.y - qy)
+            if not self.armed[i]:                 # the wall it just made: solid once it has left it
+                if dd > reach + 1:
+                    self.armed[i] = True
+                continue
+            if 1e-9 < dd < reach:
+                nx, ny = (self.x - qx) / dd, (self.y - qy) / dd
+                if self.vx * nx + self.vy * ny < 0:
+                    n = (nx, ny)
+                    self.x, self.y = qx + nx * (reach + 0.3), qy + ny * (reach + 0.3)
+        ox, oy = self.x - F_CX, self.y - F_CY          # a wall's push never takes it out of the box
+        if self.square:
+            lim = F_R0 - r
+            self.x, self.y = F_CX + max(-lim, min(lim, ox)), F_CY + max(-lim, min(lim, oy))
+        else:
+            d = math.hypot(ox, oy) or 1e-6
+            if d > F_R0 - r:
+                self.x, self.y = F_CX + ox / d * (F_R0 - r - 0.3), F_CY + oy / d * (F_R0 - r - 0.3)
+        if n is None:
+            return False
+        return self._bounce(*n)
+
+    def _bounce(self, nx: float, ny: float) -> bool:
+        sx, sy = self.lastp
+        L = math.hypot(self.x - sx, self.y - sy)
+        if L > self.r:                             # the path it just flew becomes a wall, edge to edge
+            ux, uy = (self.x - sx) / L, (self.y - sy) / L
+            f = _ray(self.x, self.y, ux, uy, self.walls, self.square)
+            b = _ray(sx, sy, -ux, -uy, self.walls, self.square)
+            self.walls.append((sx - ux * b, sy - uy * b, self.x + ux * f, self.y + uy * f, len(self.walls), self.t))
+            self.armed.append(False)
+        self.lastp = (self.x, self.y)
+        dot = self.vx * nx + self.vy * ny
+        self.vx -= 2 * dot * nx
+        self.vy -= 2 * dot * ny
+        a = math.atan2(self.vy, self.vx) + self.rng.uniform(-W_JIT, W_JIT)
+        if math.cos(a) * nx + math.sin(a) * ny < 0.35:     # never along a wall or back into it
+            a = math.atan2(self.vy, self.vx)
+        sp = W_SPEED * (1 + W_SPEEDUP * len(self.walls))
+        self.vx, self.vy = sp * math.cos(a), sp * math.sin(a)
+        self.bounces += 1
+        self.max_gap = max(self.max_gap, self.t - self._last_hit)
+        self._last_hit = self.t
+        self.sfx.append((self.t, "tap", min(1.0, len(self.walls) / 30)))
+        self.hits.append(self.t)
+        busy = sum(1 for h in self.hits[-W_BUSY:] if self.t - h < W_BUSY_S) >= W_BUSY
+        if busy and len(self.walls) >= 3 and self._trapped():
+            self.sfx.append((self.t, "end", 0))
+            self.done_at = self.t
+            self.unlocked_at[1] = self.t
+            self.best = 1
+            self.ok = len(self.walls) >= W_MIN_WALLS
+            return True
+        return False
+
+    def _map(self, grow: float) -> Image.Image:
+        """The box at 1/W_Q size: walls (thickened by ``grow``) and the outside are 255."""
+        s = (2 * F_R0) // W_Q + 2
+        im = Image.new("L", (s, s), 255)
+        d = ImageDraw.Draw(im)
+        q = lambda v, c: (v - (c - F_R0)) / W_Q
+        inner = (F_R0 - grow) / W_Q
+        c = F_R0 / W_Q
+        (d.rectangle if self.square else d.ellipse)([c - inner, c - inner, c + inner, c + inner], fill=0)
+        w = max(1, int(round((W_T + 2 * grow) / W_Q)))
+        for ax, ay, bx, by, *_ in self.walls:
+            d.line([q(ax, F_CX), q(ay, F_CY), q(bx, F_CX), q(by, F_CY)], fill=255, width=w)
+        return im
+
+    def _trapped(self) -> bool:
+        m = self._map(self.r)
+        p = (int((self.x - F_CX + F_R0) / W_Q), int((self.y - F_CY + F_R0) / W_Q))
+        lim = m.size[0] - 1
+        free = 0
+        near = [(p[0] + i, p[1] + j) for i in range(-3, 4) for j in range(-3, 4)]
+        near = [q for q in near if 0 <= q[0] <= lim and 0 <= q[1] <= lim and m.getpixel(q) == 0]
+        if near:                     # its centre sits right on a thickened wall at this scale: the nearest free spot
+            q = min(near, key=lambda q: (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2)
+            ImageDraw.floodfill(m, q, 128)
+            free = m.histogram()[128] * W_Q * W_Q
+        if free > (W_TRAP * self.r) ** 2:
+            return False
+        cell = self._map(0)
+        p = (max(0, min(lim, p[0])), max(0, min(lim, p[1])))
+        if cell.getpixel(p) != 0:
+            return False
+        ImageDraw.floodfill(cell, p, 128)
+        self.cell = cell.point(lambda v: 255 if v == 128 else 0)
+        return True
+
+
+class WallsPainter(RingFillPainter):
+    """Walls in the palette's colours; every part of the box the ball gets cut
+    off from floods with the colour of the wall that sealed it (a bit darker),
+    so the box fills up as it goes, and the last cell floods when it's trapped."""
+    FILL_FADE = 0.3
+
+    def __init__(self, recipe: dict):
+        super().__init__(recipe)
+        self.base = None
+        self.wl = self.prev = None
+        self.wl_n = -1
+        self.fill_t = -9.0
+        self.cam = self.cam_to = (1.0, 0.0, 0.0)    # zoom, centre offset x, y (the camera follows the ball's cell)
+        self.cam_t = 0.0
+        self.fill = None                 # RGB at 1/W_Q size: the sealed parts' colours
+        self.fmask = None                # L: which pixels are sealed
+
+    def _col(self, i: int) -> tuple:
+        pal = PALETTES[int(self.recipe.get("palette", 4) if self.recipe.get("palette") is not None else 4) % len(PALETTES)]
+        k = i % (2 * len(pal) - 2)                  # up and back down the palette
+        return pal[k if k < len(pal) else 2 * len(pal) - 2 - k]
+
+    def _line(self, im: Image.Image, x1, y1, x2, y2, c: tuple, width: int):
+        S = self.SS
+        pad = width + 3
+        x0, y0 = int(min(x1, x2) - pad), int(min(y1, y2) - pad)
+        w, h = int(abs(x2 - x1) + 2 * pad) + 2, int(abs(y2 - y1) + 2 * pad) + 2
+        patch = Image.new("L", (w * S, h * S), 0)
+        dd = ImageDraw.Draw(patch)
+        pts = [((x1 - x0) * S, (y1 - y0) * S), ((x2 - x0) * S, (y2 - y0) * S)]
+        dd.line(pts, fill=255, width=width * S)
+        for px, py in pts:
+            dd.ellipse([px - width * S / 2, py - width * S / 2, px + width * S / 2, py + width * S / 2], fill=255)
+        im.paste(Image.new("RGB", (w, h), c), (x0, y0), patch.resize((w, h), Image.LANCZOS))
+
+    def _make_base(self, sim: WallsSim):
+        S = self.SS
+        im = Image.new("RGB", (W * S, H * S), (8, 8, 10))
+        d = ImageDraw.Draw(im)
+        R0 = F_R0 + 3
+        shape = d.rectangle if sim.square else d.ellipse
+        shape([S * (F_CX - R0), S * (F_CY - R0), S * (F_CX + R0), S * (F_CY + R0)], outline=(235, 230, 220), width=5 * S)
+        self.base = im.resize((W, H), Image.LANCZOS)
+        inside = Image.new("L", (W * S, H * S), 0)        # walls and fills are kept inside the outline
+        R1 = F_R0 + 0.5
+        (ImageDraw.Draw(inside).rectangle if sim.square else ImageDraw.Draw(inside).ellipse)(
+            [S * (F_CX - R1), S * (F_CY - R1), S * (F_CX + R1), S * (F_CY + R1)], fill=255)
+        self.inside = inside.resize((W, H), Image.LANCZOS)
+        s = (2 * F_R0) // W_Q + 2
+        self.fill = Image.new("RGB", (s, s), (0, 0, 0))
+        self.fmask = Image.new("L", (s, s), 0)
+
+    def _seal(self, sim: WallsSim):
+        """Colour every free part of the box that isn't the ball's cell any more."""
+        if not sim.walls:
+            return
+        m = sim._map(0)
+        lim = m.size[0] - 1
+        sp = math.hypot(sim.vx, sim.vy) or 1.0      # a point just ahead of the ball: it has bounced off the
+        ax, ay = sim.x + sim.vx / sp * sim.r, sim.y + sim.vy / sp * sim.r     # new wall and flies into its cell
+        p = (int((ax - F_CX + F_R0) / W_Q), int((ay - F_CY + F_R0) / W_Q))
+        near = [(p[0] + i, p[1] + j) for i in range(-4, 5) for j in range(-4, 5)]
+        near = [q for q in near if 0 <= q[0] <= lim and 0 <= q[1] <= lim and m.getpixel(q) == 0]
+        if near:
+            ImageDraw.floodfill(m, min(near, key=lambda q: (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2), 128)
+            bb = m.point(lambda v: 255 if v == 128 else 0).getbbox()
+            if bb:                                                  # the camera's next view: the ball's cell
+                x0, y0, x1, y1 = (v * W_Q for v in bb)
+                side = max(x1 - x0, y1 - y0) * W_ZOOM_PAD + 2 * W_R
+                z = max(1.0, min(W_ZOOM_MAX, 2 * F_R0 / side))
+                cx, cy = (x0 + x1) / 2 - F_R0, (y0 + y1) / 2 - F_R0
+                lim = F_R0 * (1 - 1 / z)
+                self.cam_to = (z, max(-lim, min(lim, cx)), max(-lim, min(lim, cy)))
+        sealed = m.point(lambda v: 255 if v == 0 else 0)            # free, but not where the ball is
+        new = Image.composite(sealed, Image.new("L", sealed.size, 0), self.fmask.point(lambda v: 255 - v))
+        new = new.filter(ImageFilter.MaxFilter(3))      # tuck under the walls: no dark seams when zoomed in
+        if new.getbbox():
+            c = tuple(int(v * 0.72) for v in self._col(len(sim.walls) - 1))
+            self.fill.paste(Image.new("RGB", self.fill.size, c), (0, 0), new)
+            self.fmask.paste(255, (0, 0), new)
+            self.fill_t = sim.t
+
+    def _layer(self, sim: WallsSim) -> Image.Image:
+        if self.base is None:
+            self._make_base(sim)
+        if self.wl_n != len(sim.walls):
+            self.prev = self.wl
+            self._seal(sim)
+            im = self.base.copy()
+            size = self.fill.width * W_Q
+            im.paste(self.fill.resize((size, size), Image.BILINEAR), (F_CX - F_R0, F_CY - F_R0),
+                     self.fmask.resize((size, size), Image.BILINEAR))
+            for ax, ay, bx, by, i, _t in sim.walls:
+                self._line(im, ax, ay, bx, by, self._col(i), W_T)
+            im = Image.composite(im, self.base, self.inside)
+            self.wl = im
+            self.wl_n = len(sim.walls)
+        return self.wl
+
+    def _zoom(self, im: Image.Image, sim: WallsSim) -> Image.Image:
+        """Ease the camera toward the ball's cell; after the trap, back out to the
+        whole box (the start's view, for the loop)."""
+        dt, self.cam_t = max(0.0, sim.t - self.cam_t), sim.t
+        to = self.cam_to
+        if sim.done_at is not None and sim.t - sim.done_at > W_ZOOM_BACK:
+            to = (1.0, 0.0, 0.0)
+        k = min(1.0, dt * (4.0 if to[0] == 1.0 and sim.done_at is not None else 1.6))
+        z0, x0, y0 = self.cam
+        lz = math.log(z0) + (math.log(to[0]) - math.log(z0)) * k        # zoom eases in log space
+        self.cam = (math.exp(lz), x0 + (to[1] - x0) * k, y0 + (to[2] - y0) * k)
+        z, cx, cy = self.cam
+        if z < 1.01:
+            return im
+        half = F_R0 / z
+        box = (F_CX + cx - half, F_CY + cy - half, F_CX + cx + half, F_CY + cy + half)
+        view = im.resize((2 * F_R0, 2 * F_R0), Image.BICUBIC, box=box)
+        out = im.copy()
+        out.paste(view, (F_CX - F_R0, F_CY - F_R0), self.inside.crop((F_CX - F_R0, F_CY - F_R0, F_CX + F_R0, F_CY + F_R0)))
+        return out
+
+    def frame(self, sim: WallsSim) -> Image.Image:
+        im = self._layer(sim).copy()
+        age = sim.t - self.fill_t
+        if self.prev is not None and 0 <= age < self.FILL_FADE:        # a sealed part fades in
+            im = Image.blend(self.prev, im, age / self.FILL_FADE)
+        if sim.done_at is not None and sim.cell is not None:      # the trapped cell floods with colour
+            age = sim.t - sim.done_at
+            k = min(1.0, age / 0.35)
+            s = (2 * F_R0) // W_Q + 2
+            mask = sim.cell.resize((s * W_Q, s * W_Q), Image.BILINEAR).point(lambda v: int(v * k))
+            col = (255, 250, 235) if age < 0.1 else self._col(len(sim.walls))
+            im.paste(Image.new("RGB", mask.size, col), (F_CX - F_R0, F_CY - F_R0), mask)
+        for ax, ay, bx, by, i, t in sim.walls:                     # a new wall flashes white
+            age = sim.t - t
+            if 0 <= age < 0.12:
+                self._line(im, ax, ay, bx, by, (255, 250, 240), W_T + 2)
+        if sim.done_at is None:                                    # the path it's flying: the next wall
+            self._line(im, sim.lastp[0], sim.lastp[1], sim.x, sim.y, tuple(v // 2 for v in self._col(len(sim.walls))), 4)
+        c = self._col(len(sim.walls))
+        self._circle(im, sim.x, sim.y, sim.r, (250, 250, 250), fill=True)
+        self._circle(im, sim.x, sim.y, sim.r - 4, c, fill=True)
+        im = self._zoom(im, sim)
+        d = ImageDraw.Draw(im)
+        hook = self.recipe.get("hook") or WALLS_HOOKS[0]
+        f_hook = self.f_hook
+        if f_hook.getlength(hook) > W - 80:
+            f_hook = self._fit.get(hook) or self._fit.setdefault(
+                hook, _font(max(36, int(64 * (W - 80) / f_hook.getlength(hook)))))
+        d.text((W // 2, 300), hook, font=f_hook, fill=(240, 228, 205), anchor="mm")
+        d.text((W // 2, 1600), f"Walls {len(sim.walls)}", font=self.f_count, fill=(150, 140, 120), anchor="mm")
+        if sim.done_at is not None and sim.t - sim.done_at > 0.25:
+            k = min(1.0, (sim.t - sim.done_at - 0.25) / 0.2)
+            f = self.f_end if k >= 1 else _font(int(60 + 44 * k))
+            end = self.recipe.get("ending")
+            end = "TRAPPED!" if not end or end == "FULL!" else end
+            d.text((W // 2, 1710), end, font=f, fill=(247, 214, 110), anchor="mm", stroke_width=6,
+                   stroke_fill=(0, 0, 0))
         return im
