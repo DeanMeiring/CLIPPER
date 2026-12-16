@@ -2044,6 +2044,12 @@ sections below about those features describe the archived code.
   (the first frame's view, for the loop). ~10-13 s videos (`good_end` 8-20,
   `ok` = 12+ walls), ~17 s to make. Same taps and end thump as the ring fill
   (no new sound). The circle tends to end in a thin sliver: plan squares.
+  First post (16 Dec) looked broken: every new wall was extended from the path's
+  start, which sits on the last wall, so it shot through into the next cell (walls
+  crossed on 200/200 seeds), and the cut-off parts were coloured while the new wall
+  still ran through the ball, so its own cell sometimes filled. Now walls are
+  extended from the path's middle, and a part is coloured only once the ball is clear
+  of every wall (checked: 0 crossings / 200 seeds, ball never inside a fill / 40).
 - **No music; new sounds need Dean's OK (14 Dec):** after auditioning
   free tracks (all "a bit weird") Dean said leave the music: no songs, and
   no generated tunes (the `claude/melody-bounce` branch stays unmerged).
