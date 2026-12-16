@@ -12,7 +12,8 @@
   "Moonshot (Wed 9 Dec): last week's tautochrone got 1.7k, 48.9% stayed, 64.6% avg watched (channel middle). This week: recipe start_r (big first circle) on a gapless circle ring fill, 11 Dec 12:00 extra slot. Judge its stayed % against ring fill's ~50%; if clearly higher, make start_r the default for ring fill.",
   "Thu 10 Dec plan (10-13 Dec): the square is the series now (5 Dec 39.8k, 6 Dec 85.8k, 8 Dec gapless 56k and still climbing at ~670 views/h) while the last three plain circle ring fills died at ~200 views (27 Nov, 3 Dec, 4 Dec: near-identical titles and look to the circle hits). So: no plain circle slots (11 Dec 15:00 circle -> square), one gapless square a day at 15:00 with a palette it hasn't had (2, 3, 0, 1) and a fresh title. The 11 Dec 12:00 moonshot circle (start_r) stays: it tests the first frame. Crash box daily (7.2k / 15.6k / 18.2k), '+3' box and shrink every other day, zen back once (4 Dec 'Only one gets out' 24.6k). The corner (9 Dec): 2.9k in 11 h, ~270/h; a second corner waits for Monday's read.",
   "10 Dec daily check: the corner reached 12.2k / 238 likes in 30 h, so a second corner takes 12 Dec 08:00 (the shrink slot). Today: crash box 1.8k in 13 h, square 2.6k in 6 h (~440/h), zen 0.5k in 1 h.",
-  "Mon 14 Dec plan (14-17 Dec), 3 a day: 12:00 big-start circle (start_r: the 11 Dec moonshot did 36.8k where plain circles died at ~250, so start_r is how circles run now), 15:00 gapless square (series: 19.7k-28.7k a day; one big-start square 16 Dec as a test), 20:00 box alternating '+3' / crash. Stopped: corner (part 2 1.0k vs part 1 19.2k), zen (1.3k), shrink (1.9k), 08:00 boxes (2.4-3.3k; 20:00 boxes do better). Subs 634 -> 850 this week (+216): the goal needs ~9/day, we're at ~31/day."
+  "Mon 14 Dec plan (14-17 Dec), 3 a day: 12:00 big-start circle (start_r: the 11 Dec moonshot did 36.8k where plain circles died at ~250, so start_r is how circles run now), 15:00 gapless square (series: 19.7k-28.7k a day; one big-start square 16 Dec as a test), 20:00 box alternating '+3' / crash. Stopped: corner (part 2 1.0k vs part 1 19.2k), zen (1.3k), shrink (1.9k), 08:00 boxes (2.4-3.3k; 20:00 boxes do better). Subs 634 -> 850 this week (+216): the goal needs ~9/day, we're at ~31/day.",
+  "Moonshot (Wed 16 Dec): last week's big-start circle (11 Dec) got 36.6k, 47.4% stayed, 84.8% avg watched: views up, but stayed % no better than ring fill's ~48-51%, so the big first frame doesn't fix the first-second swipe. vidIQ outliers (1M+ ball Shorts, Oct-Dec): short 14-33 s, one mechanic you get at once, often from 3-7K-sub channels ('path turns into a wall' 2.1M/3.9M, 'every bounce = 10x more lines' 5.7M, 'one ball became 60,000' 7.5M). Built recipe 'walls' (PR #220) and posted it 16 + 17 Dec 18:00 (4th video those days). Judge on stayed % (beat ~50%) and avg % watched (a 12 s loop should rewatch >100%); if either beats ring fill, make walls a regular slot and try the circle/exponential-number titles next. vidIQ credits are 0 until 2 Jan."
  ],
  "slots": [
   {
@@ -105,6 +106,17 @@
    "why": "test: big first frame on the square series (checked through pick_seed: fills in ~23 s)"
   },
   {
+   "at": "2026-12-16T18:00",
+   "format": "ringfill",
+   "hook": "Every bounce builds a wall",
+   "recipe": {
+    "walls": true,
+    "shape": "square",
+    "palette": 4
+   },
+   "why": "moonshot: 'walls' -- the ball's path turns into a wall each bounce (1M+ format: 2.1M / 3.9M from 3K-sub channels), box floods with colour, camera zooms in, TRAPPED, zoom back out to loop; ~12 s"
+  },
+  {
    "at": "2026-12-16T20:00",
    "format": "box",
    "hook": "Three back in for every ball that escapes",
@@ -135,6 +147,17 @@
     "palette": 2
    },
    "why": "square series"
+  },
+  {
+   "at": "2026-12-17T18:00",
+   "format": "ringfill",
+   "hook": "Each bounce leaves a wall behind",
+   "recipe": {
+    "walls": true,
+    "shape": "square",
+    "palette": 6
+   },
+   "why": "moonshot: walls #2, other palette and title (one read isn't enough)"
   },
   {
    "at": "2026-12-17T20:00",
