@@ -676,9 +676,13 @@ class WallsSim(RingFillSim):
         L = math.hypot(self.x - sx, self.y - sy)
         if L > self.r:                             # the path it just flew becomes a wall, edge to edge
             ux, uy = (self.x - sx) / L, (self.y - sy) / L
-            f = _ray(self.x, self.y, ux, uy, self.walls, self.square)
-            b = _ray(sx, sy, -ux, -uy, self.walls, self.square)
-            self.walls.append((sx - ux * b, sy - uy * b, self.x + ux * f, self.y + uy * f, len(self.walls), self.t))
+            # Both ends from the middle of the path, which is inside the ball's cell: from its ends the
+            # rays could start on a wall's centre line (the last wall runs through the start) and shoot
+            # through it into the next cell, so walls crossed each other.
+            mx, my = (sx + self.x) / 2, (sy + self.y) / 2
+            f = _ray(mx, my, ux, uy, self.walls, self.square)
+            b = _ray(mx, my, -ux, -uy, self.walls, self.square)
+            self.walls.append((mx - ux * b, my - uy * b, mx + ux * f, my + uy * f, len(self.walls), self.t))
             self.armed.append(False)
         self.lastp = (self.x, self.y)
         dot = self.vx * nx + self.vy * ny
@@ -752,6 +756,7 @@ class WallsPainter(RingFillPainter):
         self.wl = self.prev = None
         self.wl_n = -1
         self.fill_t = -9.0
+        self.sealed_n = 0
         self.cam = self.cam_to = (1.0, 0.0, 0.0)    # zoom, centre offset x, y (the camera follows the ball's cell)
         self.cam_t = 0.0
         self.fill = None                 # RGB at 1/W_Q size: the sealed parts' colours
@@ -793,19 +798,24 @@ class WallsPainter(RingFillPainter):
         self.fmask = Image.new("L", (s, s), 0)
 
     def _seal(self, sim: WallsSim):
-        """Colour every free part of the box that isn't the ball's cell any more."""
+        """Colour every free part of the box that isn't the ball's cell any more.
+        Runs once the newest wall is solid (the ball has left it, so its centre is
+        in free space and seeds its own cell), or at the trap with the trapped cell."""
         if not sim.walls:
             return
         m = sim._map(0)
-        lim = m.size[0] - 1
-        sp = math.hypot(sim.vx, sim.vy) or 1.0      # a point just ahead of the ball: it has bounced off the
-        ax, ay = sim.x + sim.vx / sp * sim.r, sim.y + sim.vy / sp * sim.r     # new wall and flies into its cell
-        p = (int((ax - F_CX + F_R0) / W_Q), int((ay - F_CY + F_R0) / W_Q))
-        near = [(p[0] + i, p[1] + j) for i in range(-4, 5) for j in range(-4, 5)]
-        near = [q for q in near if 0 <= q[0] <= lim and 0 <= q[1] <= lim and m.getpixel(q) == 0]
-        if near:
+        if sim.done_at is not None and sim.cell is not None:
+            cell = sim.cell
+        else:
+            p = (int((sim.x - F_CX + F_R0) / W_Q), int((sim.y - F_CY + F_R0) / W_Q))
+            lim = m.size[0] - 1
+            near = [(p[0] + i, p[1] + j) for i in range(-2, 3) for j in range(-2, 3)]
+            near = [q for q in near if 0 <= q[0] <= lim and 0 <= q[1] <= lim and m.getpixel(q) == 0]
+            if not near:                       # never seal blind: that would colour the ball's own cell
+                return
             ImageDraw.floodfill(m, min(near, key=lambda q: (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2), 128)
-            bb = m.point(lambda v: 255 if v == 128 else 0).getbbox()
+            cell = m.point(lambda v: 255 if v == 128 else 0)
+            bb = cell.getbbox()
             if bb:                                                  # the camera's next view: the ball's cell
                 x0, y0, x1, y1 = (v * W_Q for v in bb)
                 side = max(x1 - x0, y1 - y0) * W_ZOOM_PAD + 2 * W_R
@@ -813,9 +823,11 @@ class WallsPainter(RingFillPainter):
                 cx, cy = (x0 + x1) / 2 - F_R0, (y0 + y1) / 2 - F_R0
                 lim = F_R0 * (1 - 1 / z)
                 self.cam_to = (z, max(-lim, min(lim, cx)), max(-lim, min(lim, cy)))
-        sealed = m.point(lambda v: 255 if v == 0 else 0)            # free, but not where the ball is
+        free = sim._map(0).point(lambda v: 255 if v == 0 else 0)
+        sealed = Image.composite(Image.new("L", free.size, 0), free, cell)     # free, but not the ball's cell
         new = Image.composite(sealed, Image.new("L", sealed.size, 0), self.fmask.point(lambda v: 255 - v))
-        new = new.filter(ImageFilter.MaxFilter(3))      # tuck under the walls: no dark seams when zoomed in
+        grown = new.filter(ImageFilter.MaxFilter(3))    # tuck under the walls: no dark seams when zoomed in
+        new = Image.composite(Image.new("L", new.size, 0), grown, cell)        # ... but never into its cell
         if new.getbbox():
             c = tuple(int(v * 0.72) for v in self._col(len(sim.walls) - 1))
             self.fill.paste(Image.new("RGB", self.fill.size, c), (0, 0), new)
@@ -825,9 +837,13 @@ class WallsPainter(RingFillPainter):
     def _layer(self, sim: WallsSim) -> Image.Image:
         if self.base is None:
             self._make_base(sim)
-        if self.wl_n != len(sim.walls):
+        ready = len(sim.walls) if sim.done_at is not None or all(sim.armed) else self.sealed_n   # the ball clear of every wall
+        seal = ready > self.sealed_n
+        if self.wl_n != len(sim.walls) or seal:
             self.prev = self.wl
-            self._seal(sim)
+            if seal:
+                self._seal(sim)
+                self.sealed_n = ready
             im = self.base.copy()
             size = self.fill.width * W_Q
             im.paste(self.fill.resize((size, size), Image.BILINEAR), (F_CX - F_R0, F_CY - F_R0),
