@@ -424,7 +424,9 @@ BALLS_PROFILE = "balls"
 # autopilot used the day up. YouTube's budget is ~6 uploads a day for every
 # channel together (1,600 of 10,000 units each), so on a day with 4 ball
 # uploads, more than 2 clips + Rocket League uploads would be refused.
-BALLS_UPLOADS_PER_DAY = 4
+# 5 since 18 Dec (the push for 10M Shorts views in 90 days): Ranked Earth is
+# paused and the clip channel is archived, so 5 x 1,600 units fit.
+BALLS_UPLOADS_PER_DAY = 5
 
 
 # a posted Short's video is kept this long, then deleted to save space; 8
@@ -2258,7 +2260,7 @@ def _balls_upload(vid: str, slot: Optional[datetime.datetime]) -> dict:
 BALLS_PLAYLIST_AFTER = 15 * 60
 
 
-BALLS_PLAYLIST_PER_DAY = 20
+BALLS_PLAYLIST_PER_DAY = 8
 
 
 BALLS_PLAYLIST_TRIES = 3
