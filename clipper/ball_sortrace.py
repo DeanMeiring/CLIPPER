@@ -365,13 +365,13 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:40]
 
 
-def picture_for(store: Path, used: list, log=print, http=None) -> dict:
+def picture_for(store: Path, used: list, log=print, http=None, pictures=None) -> dict:
     """A picture for the next race: the one used longest ago (never used
     first), downloaded once from Openverse (CC0 / public domain only) and
     kept under ``store``; the bundled cat / coffee when nothing works."""
     store = Path(store)
     store.mkdir(parents=True, exist_ok=True)
-    order = sorted(PICTURES, key=lambda p: (used.count(p[0]), -used[::-1].index(p[0]) if p[0] in used else 0))
+    order = sorted(pictures or PICTURES, key=lambda p: (used.count(p[0]), -used[::-1].index(p[0]) if p[0] in used else 0))
     for name, query, words in order[:4]:
         path = store / f"{_slug(name)}.jpg"
         meta = store / f"{_slug(name)}.json"

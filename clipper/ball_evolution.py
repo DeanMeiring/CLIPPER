@@ -1744,6 +1744,13 @@ def publish_text(recipe: dict) -> dict:
                 "description": ("It bounces in straight lines, changes colour on every wall and leaves a mark. "
                                 "Will it ever hit the corner exactly?\n\nWho else remembers waiting for this? 👇"
                                 "\n\n#satisfying #nostalgia #bouncing")}
+    if fmt == "ringfill" and recipe.get("walls") and isinstance(recipe.get("reveal"), dict):
+        credit = recipe["reveal"].get("credit") or ""
+        return {"title": recipe["hook"][:100],
+                "description": ("Every time the ball bounces, the path it just flew turns into a wall, and every "
+                                "part it cuts off shows a piece of a famous painting. Did you get it before the "
+                                "last wall? 👇\n\n" + (credit + "\n\n" if credit else "")
+                                + "#satisfying #art #guessthepainting #bouncingball")}
     if fmt == "ringfill" and recipe.get("walls"):
         return {"title": recipe["hook"][:100],
                 "description": ("Every time the ball bounces, the path it just flew turns into a wall. "

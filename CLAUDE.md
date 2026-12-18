@@ -2050,6 +2050,21 @@ sections below about those features describe the archived code.
   still ran through the ball, so its own cell sometimes filled. Now walls are
   extended from the path's middle, and a part is coloured only once the ball is clear
   of every wall (checked: 0 crossings / 200 seeds, ball never inside a fill / 40).
+- **Guess the painting (18 Dec):** Dean asked for ideas that break the niche's
+  rules instead of the average ones; first pick: walls where every cut-off part
+  shows a piece of a public-domain painting (`recipe["reveal"] = "painting"` in a
+  plan slot; `_balls_make` swaps it for `ball_sortrace.picture_for(...,
+  pictures=PICTURES[:10])`, the one used longest ago, and sets the ending "IT'S
+  <NAME>!"). `WallsPainter` shows the painting in big pixel blocks
+  (`REVEAL_BLOCK` 150 px) that sharpen with time (sharp at the trap), then fades
+  the walls off the whole painting; `REVEAL_HOLD` 2.8 s. Same taps, no new sound.
+  Without a painting (download failed) it falls back to the cat ("Guess the
+  picture..."). Next ideas from that list: "every ball is 10 million people"
+  (population fill), "It got to 99.9%", spot the fake physics, power-wash bounce.
+- **10M views push (18 Dec):** 1,026 subs. New applicants need 20M Shorts views
+  in 90 days from 1 Feb 2027 (10M before), so the goal is 10M before 1 Feb
+  (~195k/day vs ~45k). `BALLS_UPLOADS_PER_DAY` 5 (Ranked Earth paused frees the
+  quota), `BALLS_PLAYLIST_PER_DAY` 8; plan 5 a day (08 / 12 / 15 / 18 / 20 SA).
 - **No music; new sounds need Dean's OK (14 Dec):** after auditioning
   free tracks (all "a bit weird") Dean said leave the music: no songs, and
   no generated tunes (the `claude/melody-bounce` branch stays unmerged).

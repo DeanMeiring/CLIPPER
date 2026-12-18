@@ -539,6 +539,8 @@ W_Q = 3                         # the trap check works on a 1/3-size map
 W_TRAP = 2.4                    # trapped: the space left for its centre is under (W_TRAP * r)^2 ...
 W_ZOOM_MAX = 3.5                # the camera zooms in on the ball's cell, up to this ...
 W_ZOOM_PAD = 1.35               # ... with a margin around it
+REVEAL_HOLD = 2.8               # "Guess the painting": the whole painting stays up longer at the end
+REVEAL_BLOCK = 150              # its pixel blocks at the start (px), sharpening as the walls go up
 W_ZOOM_BACK = 0.6               # s after the trap: back out to the whole box
 W_MIN_WALLS = 12                # a seed needs this many walls first (a busy, colourful cut-up)
 W_BUSY, W_BUSY_S = 6, 0.8       # ... and it bounced 6 times in the last 0.8 s (a real tight cell)
@@ -576,6 +578,11 @@ class WallsSim(RingFillSim):
     """A ball whose path becomes a wall on every bounce, until it's trapped.
     ``walls`` = (x1, y1, x2, y2, index, t); ``cell`` = the trapped cell as an
     "L" mask at 1/W_Q size (set when it ends)."""
+
+    @property
+    def finished(self) -> bool:
+        hold = REVEAL_HOLD if isinstance(self.recipe.get("reveal"), dict) else END_HOLD
+        return (self.done_at is not None and self.t - self.done_at > hold) or self.t > SECONDS_CAP
 
     def __init__(self, recipe: dict):
         self.recipe = recipe
@@ -744,6 +751,28 @@ class WallsSim(RingFillSim):
         return True
 
 
+def pixelate(im: Image.Image, block: int) -> Image.Image:
+    if block <= 2:
+        return im
+    n = max(2, round(im.width / block))
+    return im.resize((n, n), Image.BOX).resize(im.size, Image.NEAREST)
+
+
+def reveal_picture(path: str, size: int) -> Image.Image:
+    """The painting for "Guess the painting", cut to a square (a portrait keeps
+    its upper middle, where the face usually is) at ``size`` px."""
+    im = Image.open(path).convert("RGB")
+    w, h = im.size
+    side = min(w, h)
+    x0 = (w - side) // 2
+    y0 = int(max(0, min(h - side, h * 0.4 - side / 2)))
+    return im.crop((x0, y0, x0 + side, y0 + side)).resize((size, size), Image.LANCZOS)
+
+
+REVEAL_HOOKS = ["Guess the painting before the last wall", "Name the painting before it's trapped",
+                "Each wall shows a piece. Guess it first", "Can you guess it before the last wall?"]
+
+
 class WallsPainter(RingFillPainter):
     """Walls in the palette's colours; every part of the box the ball gets cut
     off from floods with the colour of the wall that sealed it (a bit darker),
@@ -761,6 +790,9 @@ class WallsPainter(RingFillPainter):
         self.cam_t = 0.0
         self.fill = None                 # RGB at 1/W_Q size: the sealed parts' colours
         self.fmask = None                # L: which pixels are sealed
+        self.pic = None                  # "Guess the painting": sealed parts show this picture instead
+        self._pv = None
+        self.clean = None                # the whole painting, no walls: the end
 
     def _col(self, i: int) -> tuple:
         pal = PALETTES[int(self.recipe.get("palette", 4) if self.recipe.get("palette") is not None else 4) % len(PALETTES)]
@@ -796,6 +828,9 @@ class WallsPainter(RingFillPainter):
         s = (2 * F_R0) // W_Q + 2
         self.fill = Image.new("RGB", (s, s), (0, 0, 0))
         self.fmask = Image.new("L", (s, s), 0)
+        rv = self.recipe.get("reveal")
+        if isinstance(rv, dict) and rv.get("path"):
+            self.pic = reveal_picture(rv["path"], s * W_Q)
 
     def _seal(self, sim: WallsSim):
         """Colour every free part of the box that isn't the ball's cell any more.
@@ -830,24 +865,41 @@ class WallsPainter(RingFillPainter):
         new = Image.composite(Image.new("L", new.size, 0), grown, cell)        # ... but never into its cell
         if new.getbbox():
             c = tuple(int(v * 0.72) for v in self._col(len(sim.walls) - 1))
-            self.fill.paste(Image.new("RGB", self.fill.size, c), (0, 0), new)
+            if self.pic is None:
+                self.fill.paste(Image.new("RGB", self.fill.size, c), (0, 0), new)
             self.fmask.paste(255, (0, 0), new)
             self.fill_t = sim.t
+
+    def _pic_view(self, sim: WallsSim) -> Image.Image:
+        """The painting in big pixel blocks that shrink as the video goes on, so
+        the first cuts don't give it away; sharp once it's trapped."""
+        if sim.done_at is not None:
+            return self.pic
+        end = float(self.recipe.get("expected_end") or 12.0)
+        p = min(1.0, sim.t / max(4.0, end))
+        block = int(3 + (REVEAL_BLOCK - 3) * (1 - p) ** 2.2)
+        block = max(3, block - block % 3)
+        if self._pv is None or self._pv[0] != block:
+            self._pv = (block, pixelate(self.pic, block))
+        return self._pv[1]
 
     def _layer(self, sim: WallsSim) -> Image.Image:
         if self.base is None:
             self._make_base(sim)
         ready = len(sim.walls) if sim.done_at is not None or all(sim.armed) else self.sealed_n   # the ball clear of every wall
         seal = ready > self.sealed_n
-        if self.wl_n != len(sim.walls) or seal:
+        pv = self._pv[0] if self._pv else None
+        if self.pic is not None and sim.done_at is None and self.wl is not None:
+            self._pic_view(sim)
+        if self.wl_n != len(sim.walls) or seal or (self._pv and self._pv[0] != pv):
             self.prev = self.wl
             if seal:
                 self._seal(sim)
                 self.sealed_n = ready
             im = self.base.copy()
             size = self.fill.width * W_Q
-            im.paste(self.fill.resize((size, size), Image.BILINEAR), (F_CX - F_R0, F_CY - F_R0),
-                     self.fmask.resize((size, size), Image.BILINEAR))
+            src = self._pic_view(sim) if self.pic is not None else self.fill.resize((size, size), Image.BILINEAR)
+            im.paste(src, (F_CX - F_R0, F_CY - F_R0), self.fmask.resize((size, size), Image.BILINEAR))
             for ax, ay, bx, by, i, _t in sim.walls:
                 self._line(im, ax, ay, bx, by, self._col(i), W_T)
             im = Image.composite(im, self.base, self.inside)
@@ -887,7 +939,8 @@ class WallsPainter(RingFillPainter):
             s = (2 * F_R0) // W_Q + 2
             mask = sim.cell.resize((s * W_Q, s * W_Q), Image.BILINEAR).point(lambda v: int(v * k))
             col = (255, 250, 235) if age < 0.1 else self._col(len(sim.walls))
-            im.paste(Image.new("RGB", mask.size, col), (F_CX - F_R0, F_CY - F_R0), mask)
+            src = Image.new("RGB", mask.size, col) if self.pic is None or age < 0.1 else self.pic
+            im.paste(src, (F_CX - F_R0, F_CY - F_R0), mask)
         for ax, ay, bx, by, i, t in sim.walls:                     # a new wall flashes white
             age = sim.t - t
             if 0 <= age < 0.12:
@@ -897,6 +950,12 @@ class WallsPainter(RingFillPainter):
         c = self._col(len(sim.walls))
         self._circle(im, sim.x, sim.y, sim.r, (250, 250, 250), fill=True)
         self._circle(im, sim.x, sim.y, sim.r - 4, c, fill=True)
+        if self.pic is not None and sim.done_at is not None and sim.t - sim.done_at > 0.45:
+            if self.clean is None:                                 # the walls fade off the whole painting
+                self.clean = self.base.copy()
+                self.clean.paste(self.pic, (F_CX - F_R0, F_CY - F_R0))
+                self.clean = Image.composite(self.clean, self.base, self.inside)
+            im = Image.blend(im, self.clean, min(1.0, (sim.t - sim.done_at - 0.45) / 0.5))
         im = self._zoom(im, sim)
         d = ImageDraw.Draw(im)
         hook = self.recipe.get("hook") or WALLS_HOOKS[0]
@@ -911,6 +970,8 @@ class WallsPainter(RingFillPainter):
             f = self.f_end if k >= 1 else _font(int(60 + 44 * k))
             end = self.recipe.get("ending")
             end = "TRAPPED!" if not end or end == "FULL!" else end
+            if f.getlength(end) > W - 60:
+                f = _font(max(40, int(f.size * (W - 60) / f.getlength(end))))
             d.text((W // 2, 1710), end, font=f, fill=(247, 214, 110), anchor="mm", stroke_width=6,
                    stroke_fill=(0, 0, 0))
         return im
