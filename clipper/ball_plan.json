@@ -339,13 +339,14 @@
     {
       "at": "2026-12-19T18:00",
       "format": "ringfill",
-      "hook": "Every wall cuts the room in two",
+      "hook": "Guess the painting before the last wall",
       "recipe": {
         "walls": true,
         "shape": "square",
-        "palette": 5
+        "palette": 5,
+        "reveal": "painting"
       },
-      "why": "walls #2 did 31.5k in 24 h (best of 17 Dec): daily slot"
+      "why": "rule-breaker #1: walls x guess-the-painting quiz (walls 31.5k/24h, but low likes; this gives a reason to comment and share)"
     },
     {
       "at": "2026-12-19T20:00",
@@ -447,13 +448,14 @@
     {
       "at": "2026-12-21T18:00",
       "format": "ringfill",
-      "hook": "It builds its own prison",
+      "hook": "Name the painting before it's trapped",
       "recipe": {
         "walls": true,
         "shape": "square",
-        "palette": 0
+        "palette": 0,
+        "reveal": "painting"
       },
-      "why": "walls #2 did 31.5k in 24 h (best of 17 Dec): daily slot"
+      "why": "rule-breaker #1: walls x guess-the-painting quiz (walls 31.5k/24h, but low likes; this gives a reason to comment and share)"
     },
     {
       "at": "2026-12-21T20:00",
