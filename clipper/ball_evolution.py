@@ -1750,10 +1750,11 @@ def publish_text(recipe: dict) -> dict:
                                 "The space keeps getting cut up until it's trapped.\n\nHow many walls did it "
                                 "take? 👇\n\n#satisfying #bouncingball #simulation")}
     if fmt == "ringfill":
+        thing = "square" if recipe.get("shape") == "square" else "circle"
         return {"title": recipe["hook"][:100],
-                "description": ("A circle bounces and grows a little with every bounce. When it fills the space it "
+                "description": (f"A {thing} bounces and grows a little with every bounce. When it fills the space it "
                                 "locks in, and a new one starts in the middle, until the last one fills the centre."
-                                "\n\nHow many circles did you count? 👇\n\n#satisfying #asmr #bouncingball")}
+                                f"\n\nHow many {thing}s did you count? 👇\n\n#satisfying #asmr #bouncingball")}
     if fmt in NO_PACK:
         return _duel_text(recipe)
     if pack:
