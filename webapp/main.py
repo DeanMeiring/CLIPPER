@@ -46,6 +46,7 @@ from clipper import ball_packs
 from clipper import ball_review
 from clipper import ball_starters
 from clipper import ball_sortrace
+from clipper import ball_ringfill
 from clipper import ball_mazerace
 from clipper import ball_cursed
 from clipper import ball_photos
@@ -675,6 +676,18 @@ def _balls_make(vid: str) -> None:
             recipe["hook"] = planned["hook"]
         recipe["plan"] = {k: planned[k] for k in ("why",) if planned.get(k)} or True
         print(f"[plan] {vid} for {opts.get('slot')}: {fmt}", flush=True)
+    if fmt == "ringfill" and recipe.get("walls") and recipe.get("reveal") == "painting":
+        # 18 Dec "Guess the painting": the cut-off parts show a public-domain painting
+        used = [((v.get("recipe") or {}).get("reveal") or {}).get("name") for v in _balls.videos()
+                if v["id"] != vid and isinstance((v.get("recipe") or {}).get("reveal"), dict)]
+        pic = ball_sortrace.picture_for(_balls.root / "pictures", [u for u in used if u],
+                                        pictures=ball_sortrace.PICTURES[:10])
+        recipe["reveal"] = pic
+        painting = any(pic.get("name") == p[0] for p in ball_sortrace.PICTURES[:10])
+        if not recipe.get("hook") or not painting:
+            recipe["hook"] = "Guess the picture before the last wall" if not painting else \
+                ball_ringfill.REVEAL_HOOKS[recipe["seed"] % len(ball_ringfill.REVEAL_HOOKS)]
+        recipe["ending"] = f"IT'S {pic.get('name', 'IT').upper()}!"
     out_dir = _balls.video_dir(vid)
     tmp = out_dir / "video.part.mp4"
     cmd = [sys.executable, "-m", "clipper.ball_evolution", str(tmp), "--recipe", json.dumps(recipe), "--progress"]
