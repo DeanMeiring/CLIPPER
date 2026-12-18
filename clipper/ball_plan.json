@@ -1,198 +1,524 @@
 {
- "made": "2026-12-14T02:15 SA",
- "notes": [
-  "Moonshot (Wed run) may add one slot a day; keep its slots.",
-  "Moonshot (Wed 2 Dec run): first moonshot = 'Which ball hits the bottom first?' tautochrone Short (planned file, Thu 3 Dec 12:00, a 4th video that day). Read its views / avg % watched / likes per view vs the ring fill ceiling (69.6k, 80.7% avg watched). If it beats the channel middle (~2k in 48 h), make it an app kind next week (cycloid lanes, doubling at turning points, exact s = A cos wt) and try variants (brachistochrone race: straight vs curve vs cycloid, 'pick the fastest'). If it flops, try the growing-cog idea Dean sent as inspo on 1 Dec. vidIQ was out of credits: research was web search + our own report.",
-  "Double down: ring fill daily at 15:00 (circle + square, new palette each day). Keep: crash box, zen, shrink. Stopped: burst/plain boxes with sticker looks at 08:00 (1-2k), squish machines (press/gears/syringe ~1.2k). Overflow gets one last slot (7 Dec).",
-  "28-29 Nov (paused) the channel fell to 2-3k views/day: old hits don't carry views, new videos do -- so post every day without gaps.",
-  "6 Dec: the square ring fill broke out (32k in 24 h, 94.8% avg watched, 316 likes; comments about the gaps and the DVD-logo corner). Series: square again 6 Dec 15:00 and a no-gap square 7 Dec 15:00.",
-  "6 Dec (advisor): squares capped at 6-7 Dec, then judged; 'the corner' ring fill variant 8 Dec 15:00; pipes / card waterfall / maze walk wait; Snake-fills-the-board is the next new build if one is needed.",
-  "Mon 7 Dec plan (9-11 Dec, advisor's call): 15:00 is the ring fill family with a different variant each day (circle / square / circle); a second corner only after the first's numbers (compare its avg % watched to ring fill's ~90%; if low, speed it up before dropping it). 08:00 / 20:00: boxes (crash and '+3' alternate) and shrink. No zen after 8 Dec until the 4 and 6 Dec ones read; overflow ended 7 Dec.",
-  "Moonshot (for Wed): the tautochrone landed at the channel middle (1.7k), so it doesn't become a kind; sharpen the ring fill family, no new mechanic.",
-  "Moonshot (Wed 9 Dec): last week's tautochrone got 1.7k, 48.9% stayed, 64.6% avg watched (channel middle). This week: recipe start_r (big first circle) on a gapless circle ring fill, 11 Dec 12:00 extra slot. Judge its stayed % against ring fill's ~50%; if clearly higher, make start_r the default for ring fill.",
-  "Thu 10 Dec plan (10-13 Dec): the square is the series now (5 Dec 39.8k, 6 Dec 85.8k, 8 Dec gapless 56k and still climbing at ~670 views/h) while the last three plain circle ring fills died at ~200 views (27 Nov, 3 Dec, 4 Dec: near-identical titles and look to the circle hits). So: no plain circle slots (11 Dec 15:00 circle -> square), one gapless square a day at 15:00 with a palette it hasn't had (2, 3, 0, 1) and a fresh title. The 11 Dec 12:00 moonshot circle (start_r) stays: it tests the first frame. Crash box daily (7.2k / 15.6k / 18.2k), '+3' box and shrink every other day, zen back once (4 Dec 'Only one gets out' 24.6k). The corner (9 Dec): 2.9k in 11 h, ~270/h; a second corner waits for Monday's read.",
-  "10 Dec daily check: the corner reached 12.2k / 238 likes in 30 h, so a second corner takes 12 Dec 08:00 (the shrink slot). Today: crash box 1.8k in 13 h, square 2.6k in 6 h (~440/h), zen 0.5k in 1 h.",
-  "Mon 14 Dec plan (14-17 Dec), 3 a day: 12:00 big-start circle (start_r: the 11 Dec moonshot did 36.8k where plain circles died at ~250, so start_r is how circles run now), 15:00 gapless square (series: 19.7k-28.7k a day; one big-start square 16 Dec as a test), 20:00 box alternating '+3' / crash. Stopped: corner (part 2 1.0k vs part 1 19.2k), zen (1.3k), shrink (1.9k), 08:00 boxes (2.4-3.3k; 20:00 boxes do better). Subs 634 -> 850 this week (+216): the goal needs ~9/day, we're at ~31/day.",
-  "Moonshot (Wed 16 Dec): last week's big-start circle (11 Dec) got 36.6k, 47.4% stayed, 84.8% avg watched: views up, but stayed % no better than ring fill's ~48-51%, so the big first frame doesn't fix the first-second swipe. vidIQ outliers (1M+ ball Shorts, Oct-Dec): short 14-33 s, one mechanic you get at once, often from 3-7K-sub channels ('path turns into a wall' 2.1M/3.9M, 'every bounce = 10x more lines' 5.7M, 'one ball became 60,000' 7.5M). Built recipe 'walls' (PR #220) and posted it 16 + 17 Dec 18:00 (4th video those days). Judge on stayed % (beat ~50%) and avg % watched (a 12 s loop should rewatch >100%); if either beats ring fill, make walls a regular slot and try the circle/exponential-number titles next. vidIQ credits are 0 until 2 Jan.",
-  "Thu 17 Dec plan (18-21 Dec), 3 a day, same shape as 14-17 Dec: 12:00 big-start circle, 15:00 gapless square, 20:00 box alternating '+3' / crash. The report (16 Dec run) only reaches videos posted to 13 Dec: gapless squares 18.0k-59.9k every day (the series holds), circle no-gaps 38.1k, 20:00 boxes 1.6k-15.9k (median ~7k), corner #2 1.1k. The 14-17 Dec circles, the big-start square and both walls videos are too young to judge: Monday's run judges them. Walls #1 (16 Dec) posted before the crossing-walls fix (PR #221); #2 (17 Dec 18:00) is the fixed one. No 18:00 slot after 17 Dec until the walls numbers are in. Subs 948 on 16 Dec: ~52 to go in 15 days at ~35/day."
- ],
- "slots": [
-  {
-   "at": "2026-12-17T12:00",
-   "format": "ringfill",
-   "hook": "It starts big. Will the middle fill?",
-   "recipe": {
-    "start_r": 200,
-    "gap": 0,
-    "palette": 3
-   },
-   "why": "big-start circle"
-  },
-  {
-   "at": "2026-12-17T15:00",
-   "format": "ringfill",
-   "hook": "Every square fits. Or does it?",
-   "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 2
-   },
-   "why": "square series"
-  },
-  {
-   "at": "2026-12-17T18:00",
-   "format": "ringfill",
-   "hook": "Each bounce leaves a wall behind",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 6
-   },
-   "why": "moonshot: walls #2, other palette and title (one read isn't enough)"
-  },
-  {
-   "at": "2026-12-17T20:00",
-   "format": "box",
-   "hook": "Will it crash before it's full?",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "crash box"
-  },
-  {
-   "at": "2026-12-18T12:00",
-   "format": "ringfill",
-   "hook": "One giant circle. Zero gaps?",
-   "recipe": {
-    "start_r": 210,
-    "gap": 0,
-    "palette": 4
-   },
-   "why": "big-start circle (11 Dec one 38.1k; 14-16 Dec ones still too young for the report)"
-  },
-  {
-   "at": "2026-12-18T15:00",
-   "format": "ringfill",
-   "hook": "Squares all the way down",
-   "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 3
-   },
-   "why": "square series: every gapless square since 5 Dec 18k-60k (6 Dec 89k)"
-  },
-  {
-   "at": "2026-12-18T20:00",
-   "format": "box",
-   "hook": "How many balls until it breaks?",
-   "recipe": {
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "'+3' box at 20:00 (13 Dec 10.0k, 9 Dec 11.4k)"
-  },
-  {
-   "at": "2026-12-19T12:00",
-   "format": "ringfill",
-   "hook": "The circle that fills itself",
-   "recipe": {
-    "start_r": 200,
-    "gap": 0,
-    "palette": 5
-   },
-   "why": "big-start circle"
-  },
-  {
-   "at": "2026-12-19T15:00",
-   "format": "ringfill",
-   "hook": "Watch the squares close in",
-   "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 1
-   },
-   "why": "square series"
-  },
-  {
-   "at": "2026-12-19T20:00",
-   "format": "box",
-   "hook": "Guess the count when it crashes",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "crash box (6 Dec 15.9k, 3 Dec 18.3k)"
-  },
-  {
-   "at": "2026-12-20T12:00",
-   "format": "ringfill",
-   "hook": "Bigger start, same question: will it fill?",
-   "recipe": {
-    "start_r": 230,
-    "gap": 0,
-    "palette": 6
-   },
-   "why": "big-start circle"
-  },
-  {
-   "at": "2026-12-20T15:00",
-   "format": "ringfill",
-   "hook": "No square left behind",
-   "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 4
-   },
-   "why": "square series"
-  },
-  {
-   "at": "2026-12-20T20:00",
-   "format": "box",
-   "hook": "One out, three in. Can the box hold?",
-   "recipe": {
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "'+3' box"
-  },
-  {
-   "at": "2026-12-21T12:00",
-   "format": "ringfill",
-   "hook": "Will the last tiny circle make it?",
-   "recipe": {
-    "start_r": 200,
-    "gap": 0,
-    "palette": 0
-   },
-   "why": "big-start circle"
-  },
-  {
-   "at": "2026-12-21T15:00",
-   "format": "ringfill",
-   "hook": "Every square locks in. Count them",
-   "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 5
-   },
-   "why": "square series"
-  },
-  {
-   "at": "2026-12-21T20:00",
-   "format": "box",
-   "hook": "When does the game finally freeze?",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "crash box"
-  }
- ]
+  "made": "2026-12-14T02:15 SA",
+  "notes": [
+    "Moonshot (Wed run) may add one slot a day; keep its slots.",
+    "Moonshot (Wed 2 Dec run): first moonshot = 'Which ball hits the bottom first?' tautochrone Short (planned file, Thu 3 Dec 12:00, a 4th video that day). Read its views / avg % watched / likes per view vs the ring fill ceiling (69.6k, 80.7% avg watched). If it beats the channel middle (~2k in 48 h), make it an app kind next week (cycloid lanes, doubling at turning points, exact s = A cos wt) and try variants (brachistochrone race: straight vs curve vs cycloid, 'pick the fastest'). If it flops, try the growing-cog idea Dean sent as inspo on 1 Dec. vidIQ was out of credits: research was web search + our own report.",
+    "Double down: ring fill daily at 15:00 (circle + square, new palette each day). Keep: crash box, zen, shrink. Stopped: burst/plain boxes with sticker looks at 08:00 (1-2k), squish machines (press/gears/syringe ~1.2k). Overflow gets one last slot (7 Dec).",
+    "28-29 Nov (paused) the channel fell to 2-3k views/day: old hits don't carry views, new videos do -- so post every day without gaps.",
+    "6 Dec: the square ring fill broke out (32k in 24 h, 94.8% avg watched, 316 likes; comments about the gaps and the DVD-logo corner). Series: square again 6 Dec 15:00 and a no-gap square 7 Dec 15:00.",
+    "6 Dec (advisor): squares capped at 6-7 Dec, then judged; 'the corner' ring fill variant 8 Dec 15:00; pipes / card waterfall / maze walk wait; Snake-fills-the-board is the next new build if one is needed.",
+    "Mon 7 Dec plan (9-11 Dec, advisor's call): 15:00 is the ring fill family with a different variant each day (circle / square / circle); a second corner only after the first's numbers (compare its avg % watched to ring fill's ~90%; if low, speed it up before dropping it). 08:00 / 20:00: boxes (crash and '+3' alternate) and shrink. No zen after 8 Dec until the 4 and 6 Dec ones read; overflow ended 7 Dec.",
+    "Moonshot (for Wed): the tautochrone landed at the channel middle (1.7k), so it doesn't become a kind; sharpen the ring fill family, no new mechanic.",
+    "Moonshot (Wed 9 Dec): last week's tautochrone got 1.7k, 48.9% stayed, 64.6% avg watched (channel middle). This week: recipe start_r (big first circle) on a gapless circle ring fill, 11 Dec 12:00 extra slot. Judge its stayed % against ring fill's ~50%; if clearly higher, make start_r the default for ring fill.",
+    "Thu 10 Dec plan (10-13 Dec): the square is the series now (5 Dec 39.8k, 6 Dec 85.8k, 8 Dec gapless 56k and still climbing at ~670 views/h) while the last three plain circle ring fills died at ~200 views (27 Nov, 3 Dec, 4 Dec: near-identical titles and look to the circle hits). So: no plain circle slots (11 Dec 15:00 circle -> square), one gapless square a day at 15:00 with a palette it hasn't had (2, 3, 0, 1) and a fresh title. The 11 Dec 12:00 moonshot circle (start_r) stays: it tests the first frame. Crash box daily (7.2k / 15.6k / 18.2k), '+3' box and shrink every other day, zen back once (4 Dec 'Only one gets out' 24.6k). The corner (9 Dec): 2.9k in 11 h, ~270/h; a second corner waits for Monday's read.",
+    "10 Dec daily check: the corner reached 12.2k / 238 likes in 30 h, so a second corner takes 12 Dec 08:00 (the shrink slot). Today: crash box 1.8k in 13 h, square 2.6k in 6 h (~440/h), zen 0.5k in 1 h.",
+    "Mon 14 Dec plan (14-17 Dec), 3 a day: 12:00 big-start circle (start_r: the 11 Dec moonshot did 36.8k where plain circles died at ~250, so start_r is how circles run now), 15:00 gapless square (series: 19.7k-28.7k a day; one big-start square 16 Dec as a test), 20:00 box alternating '+3' / crash. Stopped: corner (part 2 1.0k vs part 1 19.2k), zen (1.3k), shrink (1.9k), 08:00 boxes (2.4-3.3k; 20:00 boxes do better). Subs 634 -> 850 this week (+216): the goal needs ~9/day, we're at ~31/day.",
+    "Moonshot (Wed 16 Dec): last week's big-start circle (11 Dec) got 36.6k, 47.4% stayed, 84.8% avg watched: views up, but stayed % no better than ring fill's ~48-51%, so the big first frame doesn't fix the first-second swipe. vidIQ outliers (1M+ ball Shorts, Oct-Dec): short 14-33 s, one mechanic you get at once, often from 3-7K-sub channels ('path turns into a wall' 2.1M/3.9M, 'every bounce = 10x more lines' 5.7M, 'one ball became 60,000' 7.5M). Built recipe 'walls' (PR #220) and posted it 16 + 17 Dec 18:00 (4th video those days). Judge on stayed % (beat ~50%) and avg % watched (a 12 s loop should rewatch >100%); if either beats ring fill, make walls a regular slot and try the circle/exponential-number titles next. vidIQ credits are 0 until 2 Jan.",
+    "Thu 17 Dec plan (18-21 Dec), 3 a day, same shape as 14-17 Dec: 12:00 big-start circle, 15:00 gapless square, 20:00 box alternating '+3' / crash. The report (16 Dec run) only reaches videos posted to 13 Dec: gapless squares 18.0k-59.9k every day (the series holds), circle no-gaps 38.1k, 20:00 boxes 1.6k-15.9k (median ~7k), corner #2 1.1k. The 14-17 Dec circles, the big-start square and both walls videos are too young to judge: Monday's run judges them. Walls #1 (16 Dec) posted before the crossing-walls fix (PR #221); #2 (17 Dec 18:00) is the fixed one. No 18:00 slot after 17 Dec until the walls numbers are in. Subs 948 on 16 Dec: ~52 to go in 15 days at ~35/day.",
+    "\n",
+    "1",
+    "8",
+    " ",
+    "D",
+    "e",
+    "c",
+    ":",
+    " ",
+    "1",
+    ",",
+    "0",
+    "2",
+    "6",
+    " ",
+    "s",
+    "u",
+    "b",
+    "s",
+    ".",
+    " ",
+    "N",
+    "e",
+    "w",
+    " ",
+    "g",
+    "o",
+    "a",
+    "l",
+    ":",
+    " ",
+    "1",
+    "0",
+    "M",
+    " ",
+    "S",
+    "h",
+    "o",
+    "r",
+    "t",
+    "s",
+    " ",
+    "v",
+    "i",
+    "e",
+    "w",
+    "s",
+    " ",
+    "i",
+    "n",
+    " ",
+    "9",
+    "0",
+    " ",
+    "d",
+    "a",
+    "y",
+    "s",
+    " ",
+    "b",
+    "e",
+    "f",
+    "o",
+    "r",
+    "e",
+    " ",
+    "1",
+    " ",
+    "F",
+    "e",
+    "b",
+    " ",
+    "2",
+    "0",
+    "2",
+    "7",
+    " ",
+    "(",
+    "n",
+    "e",
+    "w",
+    " ",
+    "a",
+    "p",
+    "p",
+    "l",
+    "i",
+    "c",
+    "a",
+    "n",
+    "t",
+    "s",
+    " ",
+    "t",
+    "h",
+    "e",
+    "n",
+    " ",
+    "n",
+    "e",
+    "e",
+    "d",
+    " ",
+    "2",
+    "0",
+    "M",
+    ")",
+    ".",
+    " ",
+    "5",
+    " ",
+    "u",
+    "p",
+    "l",
+    "o",
+    "a",
+    "d",
+    "s",
+    " ",
+    "a",
+    " ",
+    "d",
+    "a",
+    "y",
+    ":",
+    " ",
+    "0",
+    "8",
+    ":",
+    "0",
+    "0",
+    " ",
+    "g",
+    "a",
+    "p",
+    "l",
+    "e",
+    "s",
+    "s",
+    " ",
+    "c",
+    "i",
+    "r",
+    "c",
+    "l",
+    "e",
+    ",",
+    " ",
+    "1",
+    "2",
+    ":",
+    "0",
+    "0",
+    " ",
+    "b",
+    "i",
+    "g",
+    "-",
+    "s",
+    "t",
+    "a",
+    "r",
+    "t",
+    " ",
+    "c",
+    "i",
+    "r",
+    "c",
+    "l",
+    "e",
+    ",",
+    " ",
+    "1",
+    "5",
+    ":",
+    "0",
+    "0",
+    " ",
+    "g",
+    "a",
+    "p",
+    "l",
+    "e",
+    "s",
+    "s",
+    " ",
+    "s",
+    "q",
+    "u",
+    "a",
+    "r",
+    "e",
+    ",",
+    " ",
+    "1",
+    "8",
+    ":",
+    "0",
+    "0",
+    " ",
+    "w",
+    "a",
+    "l",
+    "l",
+    "s",
+    ",",
+    " ",
+    "2",
+    "0",
+    ":",
+    "0",
+    "0",
+    " ",
+    "b",
+    "o",
+    "x",
+    ".",
+    " ",
+    "B",
+    "i",
+    "g",
+    "-",
+    "s",
+    "t",
+    "a",
+    "r",
+    "t",
+    " ",
+    "s",
+    "q",
+    "u",
+    "a",
+    "r",
+    "e",
+    " ",
+    "d",
+    "r",
+    "o",
+    "p",
+    "p",
+    "e",
+    "d",
+    " ",
+    "(",
+    "1",
+    "7",
+    "3",
+    " ",
+    "v",
+    "i",
+    "e",
+    "w",
+    "s",
+    ")",
+    "."
+  ],
+  "slots": [
+    {
+      "at": "2026-12-18T12:00",
+      "format": "ringfill",
+      "hook": "One giant circle. Zero gaps?",
+      "recipe": {
+        "start_r": 210,
+        "gap": 0,
+        "palette": 4
+      },
+      "why": "big-start circle (11 Dec one 38.1k; 14-16 Dec ones still too young for the report)"
+    },
+    {
+      "at": "2026-12-18T15:00",
+      "format": "ringfill",
+      "hook": "Squares all the way down",
+      "recipe": {
+        "shape": "square",
+        "gap": 0,
+        "palette": 3
+      },
+      "why": "square series: every gapless square since 5 Dec 18k-60k (6 Dec 89k)"
+    },
+    {
+      "at": "2026-12-18T20:00",
+      "format": "box",
+      "hook": "How many balls until it breaks?",
+      "recipe": {
+        "shape": "square",
+        "hot_start": false
+      },
+      "why": "'+3' box at 20:00 (13 Dec 10.0k, 9 Dec 11.4k)"
+    },
+    {
+      "at": "2026-12-19T08:00",
+      "format": "ringfill",
+      "hook": "Will it fill the whole circle this time?",
+      "recipe": {
+        "gap": 0,
+        "palette": 2
+      },
+      "why": "10M push: 5 a day; normal-start gapless circle (70k / 38k hits)"
+    },
+    {
+      "at": "2026-12-19T12:00",
+      "format": "ringfill",
+      "hook": "The circle that fills itself",
+      "recipe": {
+        "start_r": 200,
+        "gap": 0,
+        "palette": 5
+      },
+      "why": "big-start circle"
+    },
+    {
+      "at": "2026-12-19T15:00",
+      "format": "ringfill",
+      "hook": "Watch the squares close in",
+      "recipe": {
+        "shape": "square",
+        "gap": 0,
+        "palette": 1
+      },
+      "why": "square series"
+    },
+    {
+      "at": "2026-12-19T18:00",
+      "format": "ringfill",
+      "hook": "Every wall cuts the room in two",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 5
+      },
+      "why": "walls #2 did 31.5k in 24 h (best of 17 Dec): daily slot"
+    },
+    {
+      "at": "2026-12-19T20:00",
+      "format": "box",
+      "hook": "Guess the count when it crashes",
+      "recipe": {
+        "crash": true,
+        "burst": false,
+        "shape": "square",
+        "hot_start": false
+      },
+      "why": "crash box (6 Dec 15.9k, 3 Dec 18.3k)"
+    },
+    {
+      "at": "2026-12-20T08:00",
+      "format": "ringfill",
+      "hook": "One circle at a time until it's full",
+      "recipe": {
+        "gap": 0,
+        "palette": 1
+      },
+      "why": "10M push: 5 a day; normal-start gapless circle (70k / 38k hits)"
+    },
+    {
+      "at": "2026-12-20T12:00",
+      "format": "ringfill",
+      "hook": "Bigger start, same question: will it fill?",
+      "recipe": {
+        "start_r": 230,
+        "gap": 0,
+        "palette": 6
+      },
+      "why": "big-start circle"
+    },
+    {
+      "at": "2026-12-20T15:00",
+      "format": "ringfill",
+      "hook": "No square left behind",
+      "recipe": {
+        "shape": "square",
+        "gap": 0,
+        "palette": 4
+      },
+      "why": "square series"
+    },
+    {
+      "at": "2026-12-20T18:00",
+      "format": "ringfill",
+      "hook": "Can the ball escape its own walls?",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 3
+      },
+      "why": "walls #2 did 31.5k in 24 h (best of 17 Dec): daily slot"
+    },
+    {
+      "at": "2026-12-20T20:00",
+      "format": "box",
+      "hook": "One out, three in. Can the box hold?",
+      "recipe": {
+        "shape": "square",
+        "hot_start": false
+      },
+      "why": "'+3' box"
+    },
+    {
+      "at": "2026-12-21T08:00",
+      "format": "ringfill",
+      "hook": "The circle won't stop growing",
+      "recipe": {
+        "gap": 0,
+        "palette": 6
+      },
+      "why": "10M push: 5 a day; normal-start gapless circle (70k / 38k hits)"
+    },
+    {
+      "at": "2026-12-21T12:00",
+      "format": "ringfill",
+      "hook": "Will the last tiny circle make it?",
+      "recipe": {
+        "start_r": 200,
+        "gap": 0,
+        "palette": 0
+      },
+      "why": "big-start circle"
+    },
+    {
+      "at": "2026-12-21T15:00",
+      "format": "ringfill",
+      "hook": "Every square locks in. Count them",
+      "recipe": {
+        "shape": "square",
+        "gap": 0,
+        "palette": 5
+      },
+      "why": "square series"
+    },
+    {
+      "at": "2026-12-21T18:00",
+      "format": "ringfill",
+      "hook": "It builds its own prison",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 0
+      },
+      "why": "walls #2 did 31.5k in 24 h (best of 17 Dec): daily slot"
+    },
+    {
+      "at": "2026-12-21T20:00",
+      "format": "box",
+      "hook": "When does the game finally freeze?",
+      "recipe": {
+        "crash": true,
+        "burst": false,
+        "shape": "square",
+        "hot_start": false
+      },
+      "why": "crash box"
+    },
+    {
+      "at": "2026-12-22T08:00",
+      "format": "ringfill",
+      "hook": "Ring after ring, all the way in",
+      "recipe": {
+        "gap": 0,
+        "palette": 4
+      },
+      "why": "10M push: 5 a day; normal-start gapless circle (70k / 38k hits)"
+    },
+    {
+      "at": "2026-12-22T12:00",
+      "format": "ringfill",
+      "hook": "Huge start, tiny finish",
+      "recipe": {
+        "start_r": 220,
+        "gap": 0,
+        "palette": 3
+      },
+      "why": "big-start circle"
+    },
+    {
+      "at": "2026-12-22T15:00",
+      "format": "ringfill",
+      "hook": "Square on square on square",
+      "recipe": {
+        "shape": "square",
+        "gap": 0,
+        "palette": 6
+      },
+      "why": "gapless square series"
+    },
+    {
+      "at": "2026-12-22T18:00",
+      "format": "ringfill",
+      "hook": "How many walls until it's trapped?",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 2
+      },
+      "why": "walls #2 did 31.5k in 24 h (best of 17 Dec): daily slot"
+    },
+    {
+      "at": "2026-12-22T20:00",
+      "format": "box",
+      "hook": "Three more every time one gets out",
+      "recipe": {
+        "shape": "square",
+        "hot_start": false
+      },
+      "why": "20:00 box"
+    }
+  ]
 }
