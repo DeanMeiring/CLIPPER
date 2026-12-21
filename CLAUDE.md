@@ -2061,6 +2061,10 @@ sections below about those features describe the archived code.
   Without a painting (download failed) it falls back to the cat ("Guess the
   picture..."). Next ideas from that list: "every ball is 10 million people"
   (population fill), "It got to 99.9%", spot the fake physics, power-wash bounce.
+- **Christmas palette (21 Dec):** `ball_ringfill.XMAS` (red / green / gold /
+  white) is palette 7 via `ALL_PALETTES`, reachable only from a plan slot
+  (`"palette": 7`); `ringfill_recipe` still draws from the first 7, so random
+  recipes and old ones are unchanged.
 - **10M views push (18 Dec):** 1,026 subs. New applicants need 20M Shorts views
   in 90 days from 1 Feb 2027 (10M before), so the goal is 10M before 1 Feb
   (~195k/day vs ~45k). `BALLS_UPLOADS_PER_DAY` 5 (Ranked Earth paused frees the

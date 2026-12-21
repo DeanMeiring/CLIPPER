@@ -51,6 +51,10 @@ PALETTES = [
     [(240, 240, 240), (200, 200, 205), (160, 160, 170), (120, 120, 132), (85, 85, 98), (60, 60, 72)],
     [(80, 255, 220), (70, 220, 255), (90, 160, 255), (150, 110, 255), (220, 90, 255), (255, 80, 190)],
 ]
+# 21 Dec: a Christmas set (red / green / gold / white) for plan slots only:
+# reachable as palette 7, never drawn by ringfill_recipe (which picks from PALETTES)
+XMAS = [(214, 40, 48), (40, 150, 70), (240, 196, 80), (245, 245, 240), (190, 30, 45), (30, 120, 60), (250, 215, 110)]
+ALL_PALETTES = PALETTES + [XMAS]
 # 30 Nov: the square version ("Will it fill the whole square?"): recipe["shape"]
 # == "square" -- squares grow in a square; no shape = the circle, as before
 SQUARE_HOOKS = ["Will it fill the whole square?", "Square inside a square inside a square",
@@ -80,7 +84,7 @@ def rounds_for(r0: float = F_R0, gap: float = F_GAP) -> list:
 
 
 def colour(recipe: dict, k: int, n: int) -> tuple:
-    pal = PALETTES[int(recipe.get("palette") or 0) % len(PALETTES)]
+    pal = ALL_PALETTES[int(recipe.get("palette") or 0) % len(ALL_PALETTES)]
     t = k / max(1, n - 1) * (len(pal) - 1)
     a = int(t)
     f, b = t - a, min(a + 1, len(pal) - 1)
@@ -454,7 +458,7 @@ class CornerPainter(RingFillPainter):
         self.trail_n = 0
 
     def _col(self, i: int) -> tuple:
-        pal = PALETTES[int(self.recipe.get("palette") or 4) % len(PALETTES)]
+        pal = ALL_PALETTES[int(self.recipe.get("palette") or 4) % len(ALL_PALETTES)]
         return pal[i % len(pal)]
 
     def _box(self) -> Image.Image:
@@ -795,7 +799,7 @@ class WallsPainter(RingFillPainter):
         self.clean = None                # the whole painting, no walls: the end
 
     def _col(self, i: int) -> tuple:
-        pal = PALETTES[int(self.recipe.get("palette", 4) if self.recipe.get("palette") is not None else 4) % len(PALETTES)]
+        pal = ALL_PALETTES[int(self.recipe.get("palette", 4) if self.recipe.get("palette") is not None else 4) % len(ALL_PALETTES)]
         k = i % (2 * len(pal) - 2)                  # up and back down the palette
         return pal[k if k < len(pal) else 2 * len(pal) - 2 - k]
 
