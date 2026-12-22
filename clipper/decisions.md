@@ -32,3 +32,16 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - Dropped Guess the painting after one try: 2.1k in 32 h vs plain walls ~20k. Human read: the painting slows the payoff, and the ball's struggle is the story.
 - Doubled down on walls (18:00 daily + Christmas walls): "Can the ball escape its own walls?" 21.8k in 7 h. Titles now give the ball a struggle (that title 3.1k/h vs the descriptive "Each bounce leaves a wall behind" 0.3k/h).
 - Christmas: palette 7 (PR #224) for 24-25 Dec ring fill / walls; "Merry crashmas" crash box.
+
+## 22 Dec (inspo from Dean: "Math Functions You Can Hear")
+
+- Instagram reel by sound_factory_x8t, ~38 s: 2M likes, 550K shares, 207K saves, 26K comments.
+  A dot draws a graph and the graph is the sound. Six or so graphs in turn: an odd one,
+  a simple one, drum patterns, a melody, then everything in one absurdly long formula.
+- Why it seems to work (a read, not measured): you see the cause of every sound; each part is one
+  layer, so you wait for them to come together ("Wait..." in the caption); it looks like
+  homework and turns into a track, which is what people send on.
+- Don't copy it (graphs, formulas, white page). Ours: each ball bounces at its own steady
+  rhythm, one joins at a time, and the bounces lock into one beat at the end.
+- It lives on sound, so Dean's audio rule applies: audio sample + phone notification first,
+  nothing goes in the plan until he says go. Start from the ball taps already in use, no melody.
