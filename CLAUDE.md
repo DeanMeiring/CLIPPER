@@ -2073,6 +2073,15 @@ sections below about those features describe the archived code.
   blue, orange / purple, pink / green, Christmas red / green). `ok` = a close
   finish (the survivor's cell is small too), 7+ walls each, no overlap: ~1 seed
   in 8. Same taps and thump as walls. ~30 s to make. Report variant "walls, rivals".
+- **The beat (23 Dec):** from a "math functions you can hear" reel Dean sent (550K
+  shares). `format: "beat"` (`clipper/ball_beat.py`, NO_PACK, plan slots only): five
+  balls with annoyed faces join one bar apart, each hopping off-beat on its own pad
+  (112 BPM, ballistic hops, so a longer wait is a higher hop); everything freezes in
+  mid-air for a beat, they look up, the big ball falls through the frozen scene at
+  13.4 s and every hop fits its beat; at the end they all fly off the top, so the
+  loop starts empty again. 25.9 s, the same for every seed. **Dean approved this
+  exact sound (23 Dec)**: existing tap + thump, no melody; changing `PARTS`, `BPM` or
+  `music_track` needs his go again. ~50 s to make.
 - **10M views push (18 Dec):** 1,026 subs. New applicants need 20M Shorts views
   in 90 days from 1 Feb 2027 (10M before), so the goal is 10M before 1 Feb
   (~195k/day vs ~45k). `BALLS_UPLOADS_PER_DAY` 5 (Ranked Earth paused frees the

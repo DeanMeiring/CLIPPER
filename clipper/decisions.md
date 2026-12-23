@@ -52,3 +52,8 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - Built instead: two balls in the walls box, first one trapped loses. Human read: you pick a side in a second, you're nervous when your ball's cell shrinks, and you have something to say at the end. The moment it hits: both cells tiny, one goes "x x".
 - Population fill waits: it needs a number people check, and it has no side to pick. 
 - The beat (Dean's inspo): five small balls that sound random, everything hangs in the air for a beat, then the big ball lands and it all makes sense. Audio sample sent to Dean; not in the plan until he says go.
+
+## 23 Dec, morning (the beat is a go)
+- Dean approved the beat audio. Built it with the sound unchanged and put it in today's 20:00 slot instead of a box (the weakest slot: 240 views in its first hour yesterday). 15:00 stays the two-ball walls, so today has two innovation videos and three proven ones.
+- Human read: the empty pad with a "?" asks a question on the first frame; the balls look annoyed because you are; they look up right before it lands.
+- Kept out of the automatic rotation until it has numbers.
