@@ -57,3 +57,7 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - Dean approved the beat audio. Built it with the sound unchanged and put it in today's 20:00 slot instead of a box (the weakest slot: 240 views in its first hour yesterday). 15:00 stays the two-ball walls, so today has two innovation videos and three proven ones.
 - Human read: the empty pad with a "?" asks a question on the first frame; the balls look annoyed because you are; they look up right before it lands.
 - Kept out of the automatic rotation until it has numbers.
+
+## 23 Dec, daily check
+- 5/5 posted. Big-start circles are done: 124 views (22 Dec), 58 after 9 h (23 Dec). Took the ones on 24 and 25 Dec 12:00 out; a second rivals (orange vs purple) and a Christmas walls circle take their place.
+- First rivals: 2,244 views at 6 h, 374/h, 5 comments. The beat: 365 in its first hour, too early to judge.

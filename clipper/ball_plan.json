@@ -2,6 +2,7 @@
  "made": "2026-12-21T02:15 SA",
  "notes": [
   "21 Dec plan (Mon run): gapless squares STOPPED (4 of the last 5 under 300 views: 164, 280, 175, 119); painting reveal dropped after one try (2.1k vs walls ~20k). Double down: walls daily at 18:00 (+ Christmas walls 24-25 Dec), big-start circles 12:00, plain circles 08:00, box 20:00; 15:00 is the test slot (corner, circle walls, crash box, Christmas). Titles give the ball a struggle ('Can the ball escape its own walls?' 3.1k/h vs 'Each bounce leaves a wall behind' 0.3k/h).",
+  "Big-start circles (start_r) are out: 124 and 58 views on 22 and 23 Dec.",
   "The beat (23 Dec 20:00): Dean gave the audio his go. Judge on shares and comments first, then stayed %.",
   "23 Dec moonshot (Wed run): walls with two balls ('rivals', 23 + 25 Dec 15:00). Judge on likes / comments / shares per view as well as views: the hits get 0-5 shares. The beat idea (Dean's sound-reel inspo) waits for his go on the audio.",
   "Moonshot (Wed run) may add one slot a day; keep its slots.",
@@ -180,13 +181,14 @@
   {
    "at": "2026-12-24T12:00",
    "format": "ringfill",
-   "hook": "Big circle, last little gap",
+   "hook": "Only one of them gets out of this",
    "recipe": {
-    "gap": 0,
-    "palette": 4,
-    "start_r": 210
+    "walls": true,
+    "rivals": true,
+    "shape": "square",
+    "pair": 1
    },
-   "why": "proven series"
+   "why": "rivals again, orange vs purple: 374 views/h and the most comments per view on 23 Dec; replaces a big-start circle"
   },
   {
    "at": "2026-12-24T15:00",
@@ -233,13 +235,12 @@
   {
    "at": "2026-12-25T12:00",
    "format": "ringfill",
-   "hook": "Too big to fit? Watch the middle",
+   "hook": "It built its own Christmas bauble",
    "recipe": {
-    "gap": 0,
-    "palette": 0,
-    "start_r": 230
+    "walls": true,
+    "palette": 7
    },
-   "why": "proven series"
+   "why": "walls in a circle, Christmas colours: walls is the breakout kind; replaces a big-start circle"
   },
   {
    "at": "2026-12-25T15:00",
