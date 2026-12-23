@@ -321,11 +321,11 @@ def _font(size: int, name: str = "Inter-Black.ttf"):
 
 FORMATS = ("evolve", "escape", "touch", "breakin", "merge", "center", "spikes", "shrink", "jaws",
            "spiral", "rays", "box", "zen", "trail", "duel", "race", "tourney", "royale", "survivor",
-           "ringfill", "sortrace", "territory", "mazerace", "overflow", "press", "gears", "syringe")
+           "ringfill", "sortrace", "territory", "mazerace", "overflow", "press", "gears", "syringe", "beat")
 #   escape/touch: ball_circles.py, breakin: ball_breakin.py, merge: ball_merge.py,
 #   duel/race/tourney/royale: ball_duel.py
 NO_PACK = ("duel", "race", "tourney", "royale", "survivor", "crowd", "ringfill", "sortrace", "territory",
-           "mazerace", "overflow", "press", "gears", "syringe")   # crowd: ball_crowd (commenters)
+           "mazerace", "overflow", "press", "gears", "syringe", "beat")   # crowd: ball_crowd (commenters)
 FILL_KINDS = ("escape", "spiral", "box", "spikes", "trail")   # recipe["fill"]: finish the job after the final picture      # the balls are the contestants: no picture pack
 
 
@@ -443,6 +443,9 @@ def make_recipe(seed: int, theme=None, course=None, jar=None, fmt=None) -> dict:
     elif fmt == "territory":
         from clipper import ball_territory
         ball_territory.territory_recipe(recipe)
+    elif fmt == "beat":
+        from clipper import ball_beat
+        ball_beat.beat_recipe(recipe)
     elif fmt == "mazerace":
         from clipper import ball_mazerace
         ball_mazerace.mazerace_recipe(recipe)
@@ -1029,6 +1032,9 @@ def _parts(recipe: dict):
     if recipe.get("format") == "territory":
         from clipper import ball_territory
         return ball_territory.TerritorySim, ball_territory.TerritoryPainter
+    if recipe.get("format") == "beat":
+        from clipper import ball_beat
+        return ball_beat.BeatSim, ball_beat.BeatPainter
     if recipe.get("format") == "mazerace":
         from clipper import ball_mazerace
         return ball_mazerace.MazeRaceSim, ball_mazerace.MazeRacePainter
@@ -1071,6 +1077,8 @@ def good_end(recipe: dict) -> tuple:
         return (8.0, 20.0)       # the walls variant is short on purpose, like the 14-32 s hits it follows
     if recipe.get("format") == "ringfill":
         return (18.0, 45.0)
+    if recipe.get("format") == "beat":
+        return (20.0, 30.0)      # always the same length: the approved sound
     if recipe.get("format") == "overflow":
         return (18.0, 40.0)
     if recipe.get("format") in ("press", "gears", "syringe"):
@@ -1735,6 +1743,9 @@ def publish_text(recipe: dict) -> dict:
     if fmt == "territory":
         from clipper import ball_territory
         return ball_territory.publish_text(recipe)
+    if fmt == "beat":
+        from clipper import ball_beat
+        return ball_beat.publish_text(recipe)
     if fmt == "mazerace":
         from clipper import ball_mazerace
         return ball_mazerace.publish_text(recipe)
