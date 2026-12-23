@@ -45,3 +45,10 @@ asks the advisor before changing the mix, and logs the call here (newest first).
   rhythm, one joins at a time, and the bounces lock into one beat at the end.
 - It lives on sound, so Dean's audio rule applies: audio sample + phone notification first,
   nothing goes in the plan until he says go. Start from the ball taps already in use, no melody.
+
+## 23 Dec (Wed innovation run)
+- Numbers: walls 13k / 36k / 37k / 22k (113-124% watched, only 42-44% stay past the first second); circles 21-39k; Guess the painting 1.7k; corner 1.1k. Best videos get 0-5 shares, against 550K on the reel Dean sent. Views come from rewatching, not from people passing it on, which is likely part of why nothing gets past 91k.
+- The average channel would post: more balls, a rainbow version, a marble song. Skipped.
+- Built instead: two balls in the walls box, first one trapped loses. Human read: you pick a side in a second, you're nervous when your ball's cell shrinks, and you have something to say at the end. The moment it hits: both cells tiny, one goes "x x".
+- Population fill waits: it needs a number people check, and it has no side to pick. 
+- The beat (Dean's inspo): five small balls that sound random, everything hangs in the air for a beat, then the big ball lands and it all makes sense. Audio sample sent to Dean; not in the plan until he says go.
