@@ -1020,6 +1020,9 @@ def _parts(recipe: dict):
         from clipper import ball_ringfill
         if recipe.get("corner"):
             return ball_ringfill.CornerSim, ball_ringfill.CornerPainter
+        if recipe.get("walls") and recipe.get("rivals"):
+            from clipper import ball_rivals
+            return ball_rivals.RivalsSim, ball_rivals.RivalsPainter
         if recipe.get("walls"):
             return ball_ringfill.WallsSim, ball_ringfill.WallsPainter
         return ball_ringfill.RingFillSim, ball_ringfill.RingFillPainter
@@ -1113,6 +1116,8 @@ def pick_seed(recipe: dict, tries: int = 48, workers: int | None = None, log=pri
     workers = workers or max(1, min(4, os.cpu_count() or 2))
     if recipe.get("format") == "ringfill" and recipe.get("corner"):
         tries = max(tries, 240)      # a corner after near misses, in time: only some seeds
+    if recipe.get("format") == "ringfill" and recipe.get("rivals"):
+        tries = max(tries, 240)      # a close finish between two busy balls: only some seeds
     if recipe.get("format") == "ringfill" and recipe.get("walls"):
         tries = max(tries, 48)       # 12+ walls before it's trapped, in time: about half the seeds
     if recipe.get("format") in ("center", "spikes", "zen"):
@@ -1751,6 +1756,13 @@ def publish_text(recipe: dict) -> dict:
                                 "part it cuts off shows a piece of a famous painting. Did you get it before the "
                                 "last wall? 👇\n\n" + (credit + "\n\n" if credit else "")
                                 + "#satisfying #art #guessthepainting #bouncingball")}
+    if fmt == "ringfill" and recipe.get("walls") and recipe.get("rivals"):
+        from clipper import ball_rivals
+        a, b = (p[0].capitalize() for p in ball_rivals.PAIRS[int(recipe.get("pair") or 0) % len(ball_rivals.PAIRS)])
+        return {"title": recipe["hook"][:100],
+                "description": ("Two balls, one box. Every bounce turns the path that ball just flew into a wall, "
+                                f"and the first one trapped loses.\n\n{a} or {b}? Say it before you watch 👇"
+                                "\n\n#satisfying #bouncingball #simulation")}
     if fmt == "ringfill" and recipe.get("walls"):
         return {"title": recipe["hook"][:100],
                 "description": ("Every time the ball bounces, the path it just flew turns into a wall. "

@@ -2,6 +2,7 @@
  "made": "2026-12-21T02:15 SA",
  "notes": [
   "21 Dec plan (Mon run): gapless squares STOPPED (4 of the last 5 under 300 views: 164, 280, 175, 119); painting reveal dropped after one try (2.1k vs walls ~20k). Double down: walls daily at 18:00 (+ Christmas walls 24-25 Dec), big-start circles 12:00, plain circles 08:00, box 20:00; 15:00 is the test slot (corner, circle walls, crash box, Christmas). Titles give the ball a struggle ('Can the ball escape its own walls?' 3.1k/h vs 'Each bounce leaves a wall behind' 0.3k/h).",
+  "23 Dec moonshot (Wed run): walls with two balls ('rivals', 23 + 25 Dec 15:00). Judge on likes / comments / shares per view as well as views: the hits get 0-5 shares. The beat idea (Dean's sound-reel inspo) waits for his go on the audio.",
   "Moonshot (Wed run) may add one slot a day; keep its slots.",
   "Moonshot (Wed 2 Dec run): first moonshot = 'Which ball hits the bottom first?' tautochrone Short (planned file, Thu 3 Dec 12:00, a 4th video that day). Read its views / avg % watched / likes per view vs the ring fill ceiling (69.6k, 80.7% avg watched). If it beats the channel middle (~2k in 48 h), make it an app kind next week (cycloid lanes, doubling at turning points, exact s = A cos wt) and try variants (brachistochrone race: straight vs curve vs cycloid, 'pick the fastest'). If it flops, try the growing-cog idea Dean sent as inspo on 1 Dec. vidIQ was out of credits: research was web search + our own report."
  ],
@@ -135,15 +136,15 @@
   },
   {
    "at": "2026-12-23T15:00",
-   "format": "box",
-   "hook": "Guess the ball count when it crashes",
+   "format": "ringfill",
+   "hook": "One of them is about to trap itself",
    "recipe": {
-    "crash": true,
-    "burst": false,
+    "walls": true,
+    "rivals": true,
     "shape": "square",
-    "hot_start": false
+    "pair": 0
    },
-   "why": "test slot; the Wed innovation run may replace it with its moonshot"
+   "why": "moonshot: two balls, one box, the first one trapped loses; human: you pick red or blue in a second and want to be right (our hits get 0-5 shares, nobody has anything to say about them)"
   },
   {
    "at": "2026-12-23T18:00",
@@ -243,13 +244,14 @@
   {
    "at": "2026-12-25T15:00",
    "format": "ringfill",
-   "hook": "Wrapped it again, tighter this time",
+   "hook": "One of them gets stuck on Christmas",
    "recipe": {
     "walls": true,
+    "rivals": true,
     "shape": "square",
-    "palette": 7
+    "pair": 3
    },
-   "why": "Christmas walls 2"
+   "why": "moonshot: rivals 2, red vs green"
   },
   {
    "at": "2026-12-25T18:00",

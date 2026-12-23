@@ -2065,6 +2065,14 @@ sections below about those features describe the archived code.
   white) is palette 7 via `ALL_PALETTES`, reachable only from a plan slot
   (`"palette": 7`); `ringfill_recipe` still draws from the first 7, so random
   recipes and old ones are unchanged.
+- **Rival walls (23 Dec moonshot):** the hits get views but 0-5 shares: nobody
+  has anything to say about them. `recipe["walls"]` + `["rivals"]` (plan slots
+  only, `clipper/ball_rivals.py`): two balls with faces share the box, each
+  bounce makes a wall in that ball's colour, the first one trapped loses ("BLUE
+  SURVIVES!"), the camera goes in on the loser and back out. `pair` 0-3 (red /
+  blue, orange / purple, pink / green, Christmas red / green). `ok` = a close
+  finish (the survivor's cell is small too), 7+ walls each, no overlap: ~1 seed
+  in 8. Same taps and thump as walls. ~30 s to make. Report variant "walls, rivals".
 - **10M views push (18 Dec):** 1,026 subs. New applicants need 20M Shorts views
   in 90 days from 1 Feb 2027 (10M before), so the goal is 10M before 1 Feb
   (~195k/day vs ~45k). `BALLS_UPLOADS_PER_DAY` 5 (Ranked Earth paused frees the
