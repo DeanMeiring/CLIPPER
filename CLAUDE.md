@@ -2073,6 +2073,13 @@ sections below about those features describe the archived code.
   blue, orange / purple, pink / green, Christmas red / green). `ok` = a close
   finish (the survivor's cell is small too), 7+ walls each, no overlap: ~1 seed
   in 8. Same taps and thump as walls. ~30 s to make. Report variant "walls, rivals".
+- **Walls with an exit (24 Dec):** the top comment on "Can the ball escape its own
+  walls?" (37k) was "How is it gonna escape if there's no exit". `recipe["walls"]` +
+  `["exit"]` = `"out"` / `"trapped"` (plan slots only, `clipper/ball_exit.py`): the square
+  walls box with a green-marked gap in its top edge. "out" = it leaves after 9+ walls and
+  8 s, past a near miss (~1 seed in 250, `pick_seed` tries 2,000, ~10 s); "trapped" = it
+  walls itself in, with the exit still reachable past 55% of the video. Same taps and end
+  thump as walls (no new sound). ~30 s to make. Report variant "walls, exit".
 - **The beat (23 Dec):** from a "math functions you can hear" reel Dean sent (550K
   shares). `format: "beat"` (`clipper/ball_beat.py`, NO_PACK, plan slots only): five
   balls with annoyed faces join one bar apart, each hopping off-beat on its own pad

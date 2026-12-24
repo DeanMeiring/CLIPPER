@@ -1,173 +1,13 @@
 {
- "made": "2026-12-21T02:15 SA",
+ "made": "2026-12-24",
  "notes": [
-  "21 Dec plan (Mon run): gapless squares STOPPED (4 of the last 5 under 300 views: 164, 280, 175, 119); painting reveal dropped after one try (2.1k vs walls ~20k). Double down: walls daily at 18:00 (+ Christmas walls 24-25 Dec), big-start circles 12:00, plain circles 08:00, box 20:00; 15:00 is the test slot (corner, circle walls, crash box, Christmas). Titles give the ball a struggle ('Can the ball escape its own walls?' 3.1k/h vs 'Each bounce leaves a wall behind' 0.3k/h).",
+  "24 Dec plan (Thu run): walls are the engine (every plain one 13k+, best 37k), circles second (22k, 23k; 3.7k in 17 h on 23 Dec), boxes down to one every few days. Tests: the exit (24, 26, 28 Dec), rivals (24, 25, 27 Dec; first one 3.5k in 10 h). The beat did 880 in 6 h: no second one until its 48 h numbers.",
   "Big-start circles (start_r) are out: 124 and 58 views on 22 and 23 Dec.",
   "The beat (23 Dec 20:00): Dean gave the audio his go. Judge on shares and comments first, then stayed %.",
   "23 Dec moonshot (Wed run): walls with two balls ('rivals', 23 + 25 Dec 15:00). Judge on likes / comments / shares per view as well as views: the hits get 0-5 shares. The beat idea (Dean's sound-reel inspo) waits for his go on the audio.",
-  "Moonshot (Wed run) may add one slot a day; keep its slots.",
-  "Moonshot (Wed 2 Dec run): first moonshot = 'Which ball hits the bottom first?' tautochrone Short (planned file, Thu 3 Dec 12:00, a 4th video that day). Read its views / avg % watched / likes per view vs the ring fill ceiling (69.6k, 80.7% avg watched). If it beats the channel middle (~2k in 48 h), make it an app kind next week (cycloid lanes, doubling at turning points, exact s = A cos wt) and try variants (brachistochrone race: straight vs curve vs cycloid, 'pick the fastest'). If it flops, try the growing-cog idea Dean sent as inspo on 1 Dec. vidIQ was out of credits: research was web search + our own report."
+  "Moonshot (Wed run) may add one slot a day; keep its slots."
  ],
  "slots": [
-  {
-   "at": "2026-12-21T08:00",
-   "format": "ringfill",
-   "hook": "The circle won't stop growing",
-   "recipe": {
-    "gap": 0,
-    "palette": 6
-   },
-   "why": "proven: plain circle (27.9k on 19 Dec)"
-  },
-  {
-   "at": "2026-12-21T12:00",
-   "format": "ringfill",
-   "hook": "Will the last tiny circle make it?",
-   "recipe": {
-    "gap": 0,
-    "palette": 0,
-    "start_r": 200
-   },
-   "why": "proven: big start (19.9k in 13 h on 20 Dec, 1.5k/h)"
-  },
-  {
-   "at": "2026-12-21T15:00",
-   "format": "ringfill",
-   "hook": "Come on... hit the corner",
-   "recipe": {
-    "corner": true,
-    "palette": 2
-   },
-   "why": "test slot (squares stopped): the corner, 19.6k on 9 Dec; human: everyone has waited for the DVD logo to hit the corner"
-  },
-  {
-   "at": "2026-12-21T18:00",
-   "format": "ringfill",
-   "hook": "The ball keeps building its own prison",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 0
-   },
-   "why": "double down: walls 'Can the ball escape its own walls?' 21.8k in 7 h (3.1k/h); painting reveal dropped (2.1k)"
-  },
-  {
-   "at": "2026-12-21T20:00",
-   "format": "box",
-   "hook": "When does the game finally freeze?",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "proven: box"
-  },
-  {
-   "at": "2026-12-22T08:00",
-   "format": "ringfill",
-   "hook": "Ring after ring, all the way in",
-   "recipe": {
-    "gap": 0,
-    "palette": 4
-   },
-   "why": "proven series"
-  },
-  {
-   "at": "2026-12-22T12:00",
-   "format": "ringfill",
-   "hook": "Huge start, tiny finish",
-   "recipe": {
-    "gap": 0,
-    "palette": 3,
-    "start_r": 220
-   },
-   "why": "proven series"
-  },
-  {
-   "at": "2026-12-22T15:00",
-   "format": "ringfill",
-   "hook": "Trapped inside a circle it built itself",
-   "recipe": {
-    "walls": true,
-    "palette": 5
-   },
-   "why": "test slot: walls in the circle (one try; it can end in a sliver)"
-  },
-  {
-   "at": "2026-12-22T18:00",
-   "format": "ringfill",
-   "hook": "Every bounce makes its cage smaller",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 2
-   },
-   "why": "walls: a struggle title, like the 3.1k/h one"
-  },
-  {
-   "at": "2026-12-22T20:00",
-   "format": "box",
-   "hook": "Three more every time one gets out",
-   "recipe": {
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "proven series"
-  },
-  {
-   "at": "2026-12-23T08:00",
-   "format": "ringfill",
-   "hook": "Bet you can't count the circles",
-   "recipe": {
-    "gap": 0,
-    "palette": 3
-   },
-   "why": "proven series"
-  },
-  {
-   "at": "2026-12-23T12:00",
-   "format": "ringfill",
-   "hook": "It started too big to fail",
-   "recipe": {
-    "gap": 0,
-    "palette": 1,
-    "start_r": 240
-   },
-   "why": "proven series"
-  },
-  {
-   "at": "2026-12-23T15:00",
-   "format": "ringfill",
-   "hook": "One of them is about to trap itself",
-   "recipe": {
-    "walls": true,
-    "rivals": true,
-    "shape": "square",
-    "pair": 0
-   },
-   "why": "moonshot: two balls, one box, the first one trapped loses; human: you pick red or blue in a second and want to be right (our hits get 0-5 shares, nobody has anything to say about them)"
-  },
-  {
-   "at": "2026-12-23T18:00",
-   "format": "ringfill",
-   "hook": "The ball that trapped itself",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 5
-   },
-   "why": "walls"
-  },
-  {
-   "at": "2026-12-23T20:00",
-   "format": "beat",
-   "hook": "It makes no sense until the last ball",
-   "recipe": {
-    "palette": 0
-   },
-   "why": "moonshot: the beat (Dean approved the audio 23 Dec); human: off-beat balls annoy you, then the big one lands and it clicks, so you send it to someone. Replaces a box (240 views in 1 h on 22 Dec)"
-  },
   {
    "at": "2026-12-24T08:00",
    "format": "ringfill",
@@ -204,33 +44,34 @@
   {
    "at": "2026-12-24T18:00",
    "format": "ringfill",
-   "hook": "Cornered by its own walls",
+   "hook": "Okay, here's an exit. Now escape",
    "recipe": {
     "walls": true,
+    "exit": "out",
     "shape": "square",
-    "palette": 6
+    "palette": 4
    },
-   "why": "walls"
+   "why": "moonshot: answers the top comment (17 likes) on the 37k walls video, 'How is it gonna escape if there's no exit'. Walls' best hour"
   },
   {
    "at": "2026-12-24T20:00",
-   "format": "box",
-   "hook": "One escapes, three come back. Forever?",
+   "format": "ringfill",
+   "hook": "14 or 15? Nobody can agree",
    "recipe": {
-    "shape": "square",
-    "hot_start": false
+    "gap": 0,
+    "palette": 3
    },
-   "why": "proven series"
+   "why": "people answered 'Bet you can't count the circles' with 14, 14 and 15: let them argue. Replaces a box (20:00 boxes: 400, 2.8k, 6.9k)"
   },
   {
    "at": "2026-12-25T08:00",
    "format": "ringfill",
-   "hook": "Merry Christmas, now count the circles",
+   "hook": "A gift inside a gift inside a gift",
    "recipe": {
     "gap": 0,
     "palette": 7
    },
-   "why": "Christmas Day ring fill, palette 7"
+   "why": "Christmas Day circles; riff on the channel's best title (91k)"
   },
   {
    "at": "2026-12-25T12:00",
@@ -257,13 +98,13 @@
   {
    "at": "2026-12-25T18:00",
    "format": "ringfill",
-   "hook": "Cut, cut, cut... trapped",
+   "hook": "It keeps locking the door behind itself",
    "recipe": {
     "walls": true,
-    "shape": "square",
-    "palette": 1
+    "palette": 1,
+    "shape": "square"
    },
-   "why": "walls"
+   "why": "walls: 5 of 5 plain square ones over 13k so far"
   },
   {
    "at": "2026-12-25T20:00",
@@ -276,6 +117,165 @@
     "hot_start": false
    },
    "why": "Christmas crash box; human: a pun people repeat in comments"
+  },
+  {
+   "at": "2026-12-26T08:00",
+   "format": "ringfill",
+   "hook": "There's always room for one more",
+   "recipe": {
+    "gap": 0,
+    "palette": 5
+   },
+   "why": "circles, the day after Christmas dinner"
+  },
+  {
+   "at": "2026-12-26T12:00",
+   "format": "ringfill",
+   "hook": "Round room, no way out",
+   "recipe": {
+    "walls": true,
+    "palette": 2
+   },
+   "why": "circle walls, 2nd plain one (first 15.4k)"
+  },
+  {
+   "at": "2026-12-26T15:00",
+   "format": "ringfill",
+   "hook": "The exit is RIGHT there",
+   "recipe": {
+    "walls": true,
+    "exit": "trapped",
+    "shape": "square",
+    "palette": 0
+   },
+   "why": "moonshot: exit 2, this time it walls itself in. Human: you shout at the screen"
+  },
+  {
+   "at": "2026-12-26T18:00",
+   "format": "ringfill",
+   "hook": "Every move makes it worse",
+   "recipe": {
+    "walls": true,
+    "palette": 6,
+    "shape": "square"
+   },
+   "why": "walls; a feeling everyone knows"
+  },
+  {
+   "at": "2026-12-26T20:00",
+   "format": "ringfill",
+   "hook": "I just wanted to see the middle",
+   "recipe": {
+    "gap": 0,
+    "palette": 1
+   },
+   "why": "circles, said like a person"
+  },
+  {
+   "at": "2026-12-27T08:00",
+   "format": "ringfill",
+   "hook": "You'll wait for the last one, won't you",
+   "recipe": {
+    "gap": 0,
+    "palette": 2
+   },
+   "why": "circles"
+  },
+  {
+   "at": "2026-12-27T12:00",
+   "format": "ringfill",
+   "hook": "It painted itself into a corner",
+   "recipe": {
+    "walls": true,
+    "palette": 3
+   },
+   "why": "circle walls: an idiom people finish in the comments (there is no corner in a circle)"
+  },
+  {
+   "at": "2026-12-27T15:00",
+   "format": "ringfill",
+   "hook": "Pink thinks it's winning",
+   "recipe": {
+    "walls": true,
+    "rivals": true,
+    "shape": "square",
+    "pair": 2
+   },
+   "why": "rivals 4 (pink vs green), unless 23-25 Dec say stop"
+  },
+  {
+   "at": "2026-12-27T18:00",
+   "format": "ringfill",
+   "hook": "This gets really tight at the end",
+   "recipe": {
+    "walls": true,
+    "palette": 4,
+    "shape": "square"
+   },
+   "why": "walls"
+  },
+  {
+   "at": "2026-12-27T20:00",
+   "format": "box",
+   "hook": "It was one ball. ONE.",
+   "recipe": {
+    "shape": "square",
+    "hot_start": false
+   },
+   "why": "one box every few days keeps the mix from being all ring fill"
+  },
+  {
+   "at": "2026-12-28T08:00",
+   "format": "ringfill",
+   "hook": "Monday, but it's a circle",
+   "recipe": {
+    "gap": 0,
+    "palette": 6
+   },
+   "why": "circles; the Mon run may change this day"
+  },
+  {
+   "at": "2026-12-28T12:00",
+   "format": "ringfill",
+   "hook": "It ran out of room on purpose",
+   "recipe": {
+    "walls": true,
+    "palette": 0
+   },
+   "why": "circle walls"
+  },
+  {
+   "at": "2026-12-28T15:00",
+   "format": "ringfill",
+   "hook": "It had one way out",
+   "recipe": {
+    "walls": true,
+    "exit": "out",
+    "shape": "square",
+    "palette": 2
+   },
+   "why": "exit 3, unless the first two say stop"
+  },
+  {
+   "at": "2026-12-28T18:00",
+   "format": "ringfill",
+   "hook": "Nobody trapped it. It did this alone",
+   "recipe": {
+    "walls": true,
+    "palette": 5,
+    "shape": "square"
+   },
+   "why": "walls"
+  },
+  {
+   "at": "2026-12-28T20:00",
+   "format": "ringfill",
+   "hook": "How is there still space in there?",
+   "recipe": {
+    "gap": 0,
+    "palette": 4
+   },
+   "why": "circles"
   }
  ]
 }

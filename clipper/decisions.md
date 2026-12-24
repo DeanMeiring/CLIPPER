@@ -61,3 +61,9 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 ## 23 Dec, daily check
 - 5/5 posted. Big-start circles are done: 124 views (22 Dec), 58 after 9 h (23 Dec). Took the ones on 24 and 25 Dec 12:00 out; a second rivals (orange vs purple) and a Christmas walls circle take their place.
 - First rivals: 2,244 views at 6 h, 374/h, 5 comments. The beat: 365 in its first hour, too early to judge.
+
+## 24 Dec (Thu planning run)
+- Numbers: every plain walls video is over 13k (36.1k, 37.4k, 24.8k, 28.8k, 13.1k; the circle one 15.4k). Circles 22.5k and 21.8k. Boxes at 20:00: 400, 2.8k, 6.9k. First rivals 3.5k in 10 h, the beat 880 in 6 h.
+- Built "walls with an exit". The average move was another palette. The top comment on our best walls video asked "How is it gonna escape if there's no exit" (17 likes), so we answer it. The moment it hits: 15 walls in, the ball squeezes past the last one and it's out.
+- Comments on "Bet you can't count the circles" were 14, 14 and 15, so the next one is "14 or 15? Nobody can agree".
+- Boxes go from daily to about one every three days. Walls + exit + rivals are now up to 3 a day: if the median walls video drops under 10k at 48 h, cut back to one or two before it wears out like the gapless squares did.
