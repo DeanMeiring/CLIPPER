@@ -174,13 +174,12 @@
   },
   {
    "at": "2026-12-27T08:00",
-   "format": "ringfill",
-   "hook": "You'll wait for the last one, won't you",
+   "format": "zen",
+   "hook": "Everyone before you got stuck",
    "recipe": {
-    "gap": 0,
-    "palette": 2
+    "hot_start": false
    },
-   "why": "circles"
+   "why": "Circle fills are fading (26 Dec: 44 views in 13 h; before that 0.9k, 1.6k, 1.6k). Spike ring instead: last ones that hit did 14.8k and 24.6k, and the day is otherwise all walls."
   },
   {
    "at": "2026-12-27T12:00",

@@ -75,3 +75,8 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - Built "inside the ball": the ball traps itself, the camera pulls back, and the whole coloured circle is the ball, in a new empty box. "...AGAIN." The feeling is "wait, what", it hits when the box turns into the ball, and then you check the start and the picture was in the ball all along. The loop has no seam, so the rewatch is built in.
 - It takes the 20:00 slots of 26 Dec (was a circle) and 27 Dec (was a box), the two weakest lines this week.
 - Read it on average % watched (plain walls 99-124%) and comments. If it beats walls, do a square version (a square ball) next.
+
+## 26 Dec, daily check
+- 5/5 posted. "There's always room for one more" (circle) has 44 views after 13 h, the fifth weak circle in a row. Tomorrow's 08:00 circle becomes a spike ring; Monday's plan decides whether circles stay at all.
+- Nothing posted since the exit video (24 Dec 18:00) has passed 3k yet. Walls from 25 Dec sit at 1.3-1.9k after 27-33 h, so check on Monday whether three or four walls a day is wearing the idea out.
+- "Look closely at the ball": 823 views in its first hour, too early to judge.
