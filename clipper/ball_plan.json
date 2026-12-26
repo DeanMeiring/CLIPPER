@@ -164,12 +164,13 @@
   {
    "at": "2026-12-26T20:00",
    "format": "ringfill",
-   "hook": "I just wanted to see the middle",
+   "hook": "Look closely at the ball",
    "recipe": {
-    "gap": 0,
-    "palette": 1
+    "walls": true,
+    "inside": true,
+    "palette": 4
    },
-   "why": "circles, said like a person"
+   "why": "moonshot: the walls video with no end. The trapped circle turns out to be the ball itself, and the last frame is the first frame. Aimed at the 'wait, what' rewatch. Replaces a circle fill (last three: 6.9k, 1.6k, 0.9k)."
   },
   {
    "at": "2026-12-27T08:00",
@@ -216,13 +217,14 @@
   },
   {
    "at": "2026-12-27T20:00",
-   "format": "box",
-   "hook": "It was one ball. ONE.",
+   "format": "ringfill",
+   "hook": "It got out. Kind of.",
    "recipe": {
-    "shape": "square",
-    "hot_start": false
+    "walls": true,
+    "inside": true,
+    "palette": 6
    },
-   "why": "one box every few days keeps the mix from being all ring fill"
+   "why": "moonshot: second try of inside-the-ball with a joke title, to tell the idea from the title. Replaces a box (last one 1.3k in 5 h, boxes weak all month)."
   },
   {
    "at": "2026-12-28T08:00",

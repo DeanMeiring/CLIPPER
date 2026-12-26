@@ -67,3 +67,11 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - Built "walls with an exit". The average move was another palette. The top comment on our best walls video asked "How is it gonna escape if there's no exit" (17 likes), so we answer it. The moment it hits: 15 walls in, the ball squeezes past the last one and it's out.
 - Comments on "Bet you can't count the circles" were 14, 14 and 15, so the next one is "14 or 15? Nobody can agree".
 - Boxes go from daily to about one every three days. Walls + exit + rivals are now up to 3 a day: if the median walls video drops under 10k at 48 h, cut back to one or two before it wears out like the gapless squares did.
+
+## 26 Dec (Sat innovation run)
+- Numbers: "Okay, here's an exit. Now escape" 17.3k in 32 h and still ~560/h (24 Dec's best by far). First rivals 31.9k, second 2.3k. The beat 1.2k: no second one. Christmas titles (bauble, present, gift, 25 Dec) all sit at 1-2.7k. Circles since 23 Dec: 6.9k, 1.6k, 0.9k, 1.5k (22 Dec 23.6k).
+- Outside: a 1.5K-subscriber channel posted plain walls on 21 Dec and has 1.6M in 4 days. The idea has the reach, so ours is not capped by the format. Its comments are all about the end: "The end" (126 likes), "death corridor", "stuck in a cage of its own making", "Smooth transition".
+- The average channel would post: a new palette, a New Year countdown ball, two balls with flags. Skipped.
+- Built "inside the ball": the ball traps itself, the camera pulls back, and the whole coloured circle is the ball, in a new empty box. "...AGAIN." The feeling is "wait, what", it hits when the box turns into the ball, and then you check the start and the picture was in the ball all along. The loop has no seam, so the rewatch is built in.
+- It takes the 20:00 slots of 26 Dec (was a circle) and 27 Dec (was a box), the two weakest lines this week.
+- Read it on average % watched (plain walls 99-124%) and comments. If it beats walls, do a square version (a square ball) next.

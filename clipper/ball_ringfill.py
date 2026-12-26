@@ -961,13 +961,20 @@ class WallsPainter(RingFillPainter):
                 self.clean = Image.composite(self.clean, self.base, self.inside)
             im = Image.blend(im, self.clean, min(1.0, (sim.t - sim.done_at - 0.45) / 0.5))
         im = self._zoom(im, sim)
-        d = ImageDraw.Draw(im)
+        self._text(im, sim)
+        return im
+
+    def _hook(self, d: ImageDraw.ImageDraw):
         hook = self.recipe.get("hook") or WALLS_HOOKS[0]
         f_hook = self.f_hook
         if f_hook.getlength(hook) > W - 80:
             f_hook = self._fit.get(hook) or self._fit.setdefault(
                 hook, _font(max(36, int(64 * (W - 80) / f_hook.getlength(hook)))))
         d.text((W // 2, 300), hook, font=f_hook, fill=(240, 228, 205), anchor="mm")
+
+    def _text(self, im: Image.Image, sim: WallsSim):
+        d = ImageDraw.Draw(im)
+        self._hook(d)
         d.text((W // 2, 1600), f"Walls {len(sim.walls)}", font=self.f_count, fill=(150, 140, 120), anchor="mm")
         if sim.done_at is not None and sim.t - sim.done_at > 0.25:
             k = min(1.0, (sim.t - sim.done_at - 0.25) / 0.2)
@@ -978,4 +985,3 @@ class WallsPainter(RingFillPainter):
                 f = _font(max(40, int(f.size * (W - 60) / f.getlength(end))))
             d.text((W // 2, 1710), end, font=f, fill=(247, 214, 110), anchor="mm", stroke_width=6,
                    stroke_fill=(0, 0, 0))
-        return im
