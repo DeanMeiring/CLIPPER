@@ -2080,6 +2080,14 @@ sections below about those features describe the archived code.
   8 s, past a near miss (~1 seed in 250, `pick_seed` tries 2,000, ~10 s); "trapped" = it
   walls itself in, with the exit still reachable past 55% of the video. Same taps and end
   thump as walls (no new sound). ~30 s to make. Report variant "walls, exit".
+- **Inside the ball (26 Dec):** `recipe["walls"]` + `["inside"]` (plan slots only,
+  `clipper/ball_inside.py`, always the round box): the ball traps itself, the camera
+  pulls back out of the finished coloured circle, and that circle is the ball in a new
+  empty box: the last frame is the first frame (the ball even arrives moving). The ball
+  shows the finished picture inside it from the start (the painter runs the sim ahead
+  once). Ball radius 25; `ok` also needs no part over 42% of the picture (~1 seed in
+  25, `pick_seed` tries 600). Taps + end thump as in walls, the pull-back is silent.
+  11-17 s, ~30 s to make. Report variant "walls, inside".
 - **The beat (23 Dec):** from a "math functions you can hear" reel Dean sent (550K
   shares). `format: "beat"` (`clipper/ball_beat.py`, NO_PACK, plan slots only): five
   balls with annoyed faces join one bar apart, each hopping off-beat on its own pad
