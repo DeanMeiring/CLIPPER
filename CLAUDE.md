@@ -2088,6 +2088,14 @@ sections below about those features describe the archived code.
   once). Ball radius 25; `ok` also needs no part over 42% of the picture (~1 seed in
   25, `pick_seed` tries 600). Taps + end thump as in walls, the pull-back is silent.
   11-17 s, ~30 s to make. Report variant "walls, inside".
+- **Hanging by a string (28 Dec):** `format: "strings"` (`clipper/ball_strings.py`,
+  NO_PACK, plan slots only), from "every bounce cuts a string" (700k-1.4M on tiny
+  channels), but here the strings hold somebody: a sleeping ball on 18 strings, the small
+  ball snaps the string of every coloured tile it hits, he wakes up, watches the last one,
+  hangs in the air for a moment and lands on the small ball ("HAD IT COMING" / "WORTH
+  IT?"). `ok` = the last string holds 2.2-6.5 s with 2+ misses and hangs from above (~1
+  seed in 9, `pick_seed` tries 400). Bounces turn at most `AIM`, toward a tile that's
+  left. The ring fill's tap and thump, no new sound; loop ending on. ~20 s, ~50 s to make.
 - **The beat (23 Dec):** from a "math functions you can hear" reel Dean sent (550K
   shares). `format: "beat"` (`clipper/ball_beat.py`, NO_PACK, plan slots only): five
   balls with annoyed faces join one bar apart, each hopping off-beat on its own pad
