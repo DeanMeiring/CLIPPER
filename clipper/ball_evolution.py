@@ -321,11 +321,11 @@ def _font(size: int, name: str = "Inter-Black.ttf"):
 
 FORMATS = ("evolve", "escape", "touch", "breakin", "merge", "center", "spikes", "shrink", "jaws",
            "spiral", "rays", "box", "zen", "trail", "duel", "race", "tourney", "royale", "survivor",
-           "ringfill", "sortrace", "territory", "mazerace", "overflow", "press", "gears", "syringe", "beat")
+           "ringfill", "sortrace", "territory", "mazerace", "overflow", "press", "gears", "syringe", "beat", "strings")
 #   escape/touch: ball_circles.py, breakin: ball_breakin.py, merge: ball_merge.py,
 #   duel/race/tourney/royale: ball_duel.py
 NO_PACK = ("duel", "race", "tourney", "royale", "survivor", "crowd", "ringfill", "sortrace", "territory",
-           "mazerace", "overflow", "press", "gears", "syringe", "beat")   # crowd: ball_crowd (commenters)
+           "mazerace", "overflow", "press", "gears", "syringe", "beat", "strings")   # crowd: ball_crowd (commenters)
 FILL_KINDS = ("escape", "spiral", "box", "spikes", "trail")   # recipe["fill"]: finish the job after the final picture      # the balls are the contestants: no picture pack
 
 
@@ -446,6 +446,9 @@ def make_recipe(seed: int, theme=None, course=None, jar=None, fmt=None) -> dict:
     elif fmt == "beat":
         from clipper import ball_beat
         ball_beat.beat_recipe(recipe)
+    elif fmt == "strings":
+        from clipper import ball_strings
+        ball_strings.strings_recipe(recipe)
     elif fmt == "mazerace":
         from clipper import ball_mazerace
         ball_mazerace.mazerace_recipe(recipe)
@@ -1041,6 +1044,9 @@ def _parts(recipe: dict):
     if recipe.get("format") == "beat":
         from clipper import ball_beat
         return ball_beat.BeatSim, ball_beat.BeatPainter
+    if recipe.get("format") == "strings":
+        from clipper import ball_strings
+        return ball_strings.StringsSim, ball_strings.StringsPainter
     if recipe.get("format") == "mazerace":
         from clipper import ball_mazerace
         return ball_mazerace.MazeRaceSim, ball_mazerace.MazeRacePainter
@@ -1085,6 +1091,8 @@ def good_end(recipe: dict) -> tuple:
         return (18.0, 45.0)
     if recipe.get("format") == "beat":
         return (20.0, 30.0)      # always the same length: the approved sound
+    if recipe.get("format") == "strings":
+        return (13.0, 24.0)
     if recipe.get("format") == "overflow":
         return (18.0, 40.0)
     if recipe.get("format") in ("press", "gears", "syringe"):
@@ -1138,6 +1146,8 @@ def pick_seed(recipe: dict, tries: int = 48, workers: int | None = None, log=pri
         tries = max(tries, 600)      # 12+ walls with a bigger ball, no part too big: ~1 seed in 25
     if recipe.get("format") == "ringfill" and recipe.get("walls"):
         tries = max(tries, 48)       # 12+ walls before it's trapped, in time: about half the seeds
+    if recipe.get("format") == "strings":
+        tries = max(tries, 400)      # a nervous last string held from above: only some seeds
     if recipe.get("format") in ("center", "spikes", "zen"):
         # the crowned picture wins / the ball survives on only some seeds,
         # and these simulate in ~0.1 s, so try many more
@@ -1756,6 +1766,9 @@ def publish_text(recipe: dict) -> dict:
     if fmt == "beat":
         from clipper import ball_beat
         return ball_beat.publish_text(recipe)
+    if fmt == "strings":
+        from clipper import ball_strings
+        return ball_strings.publish_text(recipe)
     if fmt == "mazerace":
         from clipper import ball_mazerace
         return ball_mazerace.publish_text(recipe)

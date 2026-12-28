@@ -80,3 +80,10 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - 5/5 posted. "There's always room for one more" (circle) has 44 views after 13 h, the fifth weak circle in a row. Tomorrow's 08:00 circle becomes a spike ring; Monday's plan decides whether circles stay at all.
 - Nothing posted since the exit video (24 Dec 18:00) has passed 3k yet. Walls from 25 Dec sit at 1.3-1.9k after 27-33 h, so check on Monday whether three or four walls a day is wearing the idea out.
 - "Look closely at the ball": 823 views in its first hour, too early to judge.
+
+## 28 Dec (Mon planning run)
+- Numbers: 18-24 Dec 392k views (364k the week before), but net subs 184 against 286 and likes 2.6k against 3.4k. Since 11 Dec, plain walls got a 20.7k median but 4.3 likes per 1,000 views; circles 8.1k and 10.7, squares 22.8k and 10.2. More walls = more views, fewer people who care enough to subscribe.
+- Walls from 25-26 Dec: 2.1k, 1.8k, 1.7k, 3.3k, 1.3k, 9.0k. The rule from 24 Dec kicks in: at most two a day, variants included. "Look closely at the ball" is the one still climbing (12.2k at 30 h, 420/h).
+- Circles are not dead: two of the weak ones wore Christmas colours, which also sank walls. Back to one a day in normal colours. Squares get one comeback after 8 days off.
+- Built "hanging by a string". Outside, "every bounce cuts a string" made 0.7-1.4M on tiny channels, but nobody is on the strings. The average channel would copy it with more strings. Ours holds a sleeping ball: you feel sorry for him, hold your breath on the last string (he watches it too), then he lands on the one who cut him loose. The comment we want is "had it coming".
+- Skipped: x2 boxes, tube splitter, rings with 2027 in the title. All of them are what the niche already posts this week.
