@@ -4,7 +4,8 @@
   "28 Dec plan (Mon run): views went up 8% week on week (392k vs 364k) but net subs fell 286 -> 184. Walls get the views (3-4 likes per 1,000), circles and squares get the likes (10-11 per 1,000). So one plain circle back every day, and walls (all variants) at most two a day: the six from 25-26 Dec sit at a ~2k median, under the 10k line set on 24 Dec.",
   "New: 'strings' (a sleeping ball hangs on 18 strings, every hit cuts one). One a day, 28 Dec to 1 Jan. If the first two are under 3k at 48 h, swap the rest for circles.",
   "Squares rested since 20 Dec: comeback 28 Dec 12:00. Under 3k at 48 h = they stay retired (30 Dec and 1 Jan 12:00 become circle walls).",
-  "Christmas palette (7) is out. Moonshot (Wed run) may add one slot a day; keep its slots."
+  "Christmas palette (7) is out. Moonshot (Wed run) may add one slot a day; keep its slots.",
+  "28 Dec check: three of the four walls videos of 27 Dec took off late (13-22k in 25-30 h) after ~2-4k in the first hours, so the two-a-day cap is lifted for 29-30 Dec (three a day). 08:00 circle on 29 Dec and the square on 30 Dec swapped out. 1 Jan 12:00 square: swap on the Wed or Thu run."
  ],
  "slots": [
   {
@@ -63,12 +64,15 @@
   {
    "at": "2026-12-29T08:00",
    "format": "ringfill",
-   "hook": "One last circle. Then one more.",
+   "hook": "One of them runs out of room",
    "recipe": {
-    "gap": 0,
-    "palette": 2
+    "walls": true,
+    "shape": "square",
+    "palette": 4,
+    "rivals": true,
+    "pair": 1
    },
-   "why": "daily circle (palette 2: 33k on 19 Dec)"
+   "why": "follow-up of 27 Dec's climbers (walls palette 4: 22k in 27 h; pink/green rivals 13k in 30 h): two balls, orange and purple. Replaces a circle: two of the last three 08:00 circles stuck under 100"
   },
   {
    "at": "2026-12-29T12:00",
@@ -126,13 +130,12 @@
   {
    "at": "2026-12-30T12:00",
    "format": "ringfill",
-   "hook": "Every corner, no excuses",
+   "hook": "No corners to hide in",
    "recipe": {
-    "shape": "square",
-    "gap": 0,
+    "walls": true,
     "palette": 4
    },
-   "why": "square 2, only if the comeback works"
+   "why": "circle walls: the square comeback had 44 views after 9 h, squares stay retired"
   },
   {
    "at": "2026-12-30T15:00",

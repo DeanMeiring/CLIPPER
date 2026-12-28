@@ -87,3 +87,8 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - Circles are not dead: two of the weak ones wore Christmas colours, which also sank walls. Back to one a day in normal colours. Squares get one comeback after 8 days off.
 - Built "hanging by a string". Outside, "every bounce cuts a string" made 0.7-1.4M on tiny channels, but nobody is on the strings. The average channel would copy it with more strings. Ours holds a sleeping ball: you feel sorry for him, hold your breath on the last string (he watches it too), then he lands on the one who cut him loose. The comment we want is "had it coming".
 - Skipped: x2 boxes, tube splitter, rings with 2027 in the title. All of them are what the niche already posts this week.
+
+## 28 Dec, daily check
+- 5/5 posted. 27 Dec's walls family jumped late: "This gets really tight at the end" 22.3k in 27 h, "It got out. Kind of." 13.7k, "Pink thinks it's winning" 13.3k; "Look closely at the ball" is at 21.9k. Monday's cap of two walls a day was set on numbers read too early (they sat at 2-4k then), so it's three for 29-30 Dec.
+- The square comeback has 44 views after 9 h and this morning's circle 99 after 13 h (26 Dec's circle: 89 in 2.5 days). Tomorrow's 08:00 circle becomes rivals in orange and purple; Wednesday's square becomes circle walls. Wednesday's circle stays as the day's test.
+- First strings video: 1,064 views in 3 h, 9 likes. Too early to judge.
