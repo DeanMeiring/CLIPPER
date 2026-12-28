@@ -137,7 +137,7 @@
   {
    "at": "2026-12-30T15:00",
    "format": "ringfill",
-   "hook": "The door is open. It won't use it.",
+   "hook": "The door is open. Now find it.",
    "recipe": {
     "walls": true,
     "shape": "square",
