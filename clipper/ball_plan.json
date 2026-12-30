@@ -5,7 +5,8 @@
   "New: 'strings' (a sleeping ball hangs on 18 strings, every hit cuts one). One a day, 28 Dec to 1 Jan. If the first two are under 3k at 48 h, swap the rest for circles.",
   "Squares rested since 20 Dec: comeback 28 Dec 12:00. Under 3k at 48 h = they stay retired (30 Dec and 1 Jan 12:00 become circle walls).",
   "Christmas palette (7) is out. Moonshot (Wed run) may add one slot a day; keep its slots.",
-  "28 Dec check: three of the four walls videos of 27 Dec took off late (13-22k in 25-30 h) after ~2-4k in the first hours, so the two-a-day cap is lifted for 29-30 Dec (three a day). 08:00 circle on 29 Dec and the square on 30 Dec swapped out. 1 Jan 12:00 square: swap on the Wed or Thu run."
+  "28 Dec check: three of the four walls videos of 27 Dec took off late (13-22k in 25-30 h) after ~2-4k in the first hours, so the two-a-day cap is lifted for 29-30 Dec (three a day). 08:00 circle on 29 Dec and the square on 30 Dec swapped out. 1 Jan 12:00 square: swap on the Wed or Thu run.",
+  "30 Dec (Wed run): plain circles and squares are out until the Thu run says otherwise (circles since 22 Dec: 289, 7.1k, 174, 1.8k, 976, 1.8k, 92, 175; square comeback 74). New: 'giant' 30 Dec 18:00 and 1 Jan 12:00; if the first is under 3k at 40 h, swap the second for walls. Strings 1 is at 6.3k in 31 h (over the 3k line): strings stay."
  ],
  "slots": [
   {
@@ -120,12 +121,15 @@
   {
    "at": "2026-12-30T08:00",
    "format": "ringfill",
-   "hook": "How does another one still fit?",
+   "hook": "Green is not worried at all",
    "recipe": {
-    "gap": 0,
-    "palette": 4
+    "walls": true,
+    "shape": "square",
+    "palette": 6,
+    "rivals": true,
+    "pair": 2
    },
-   "why": "daily circle (palette 4: 24k on 22 Dec)"
+   "why": "rivals instead of a circle: the last four circles got 175, 92, 289 and 174 views; pink/green is at 27k, orange/purple 10k in 17 h"
   },
   {
    "at": "2026-12-30T12:00",
@@ -151,14 +155,13 @@
   },
   {
    "at": "2026-12-30T18:00",
-   "format": "ringfill",
-   "hook": "It was fine until the third wall",
+   "format": "giant",
+   "hook": "He's about to get crushed",
    "recipe": {
-    "walls": true,
-    "shape": "square",
+    "digits": 4,
     "palette": 0
    },
-   "why": "walls; the Wed run may put its moonshot here"
+   "why": "moonshot: tiny against a giant; the hits come to 31,415 and turn into 3.1415. Same puzzle got 3M on a 1K channel this week, without a character or the reveal"
   },
   {
    "at": "2026-12-30T20:00",
@@ -172,12 +175,13 @@
   {
    "at": "2026-12-31T08:00",
    "format": "ringfill",
-   "hook": "Closing the last gap of 2026",
+   "hook": "Go back to the first second",
    "recipe": {
-    "gap": 0,
-    "palette": 0
+    "walls": true,
+    "inside": true,
+    "palette": 4
    },
-   "why": "daily circle, last day of the year"
+   "why": "inside the ball instead of a circle: 22k and 24k, 147% average watched"
   },
   {
    "at": "2026-12-31T12:00",
@@ -227,23 +231,25 @@
   {
    "at": "2027-01-01T08:00",
    "format": "ringfill",
-   "hook": "New year, empty circle. Fill it.",
+   "hook": "They both had one resolution",
    "recipe": {
-    "gap": 0,
-    "palette": 6
+    "walls": true,
+    "shape": "square",
+    "palette": 4,
+    "rivals": true,
+    "pair": 1
    },
-   "why": "daily circle, a fresh start"
+   "why": "rivals instead of a circle"
   },
   {
    "at": "2027-01-01T12:00",
-   "format": "ringfill",
-   "hook": "First square of the year",
+   "format": "giant",
+   "hook": "Nobody believes the number at the end",
    "recipe": {
-    "shape": "square",
-    "gap": 0,
-    "palette": 1
+    "digits": 4,
+    "palette": 2
    },
-   "why": "square 3, only if the comeback works"
+   "why": "moonshot 2: other colours, the title points at the number instead of the crush; instead of the retired square"
   },
   {
    "at": "2027-01-01T15:00",

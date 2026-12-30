@@ -92,3 +92,13 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - 5/5 posted. 27 Dec's walls family jumped late: "This gets really tight at the end" 22.3k in 27 h, "It got out. Kind of." 13.7k, "Pink thinks it's winning" 13.3k; "Look closely at the ball" is at 21.9k. Monday's cap of two walls a day was set on numbers read too early (they sat at 2-4k then), so it's three for 29-30 Dec.
 - The square comeback has 44 views after 9 h and this morning's circle 99 after 13 h (26 Dec's circle: 89 in 2.5 days). Tomorrow's 08:00 circle becomes rivals in orange and purple; Wednesday's square becomes circle walls. Wednesday's circle stays as the day's test.
 - First strings video: 1,064 views in 3 h, 9 likes. Too early to judge.
+
+## 30 Dec (Wed innovation run)
+- Last innovations: "inside the ball" 22.3k and 23.7k, 147% average watched (our best rewatch), but only 37% stay past the first second and nobody shares it. Strings: 6.3k in 31 h and 1.2k in 5 h. Rivals: 27.4k, and 10.0k in 17 h for the one that replaced a circle on 29 Dec. The square comeback: 74. Circles: 175.
+- What keeps us from 150K: people watch, but there is nothing to say to a friend. 0-3 comments on 20k+ views.
+- Outside this week: "1 ping-pong ball vs a bowling ball, a car and EARTH. How many clacks?" got 3M on a 1K-subscriber channel. In its comments people type their own guesses and joke that the Earth is weaker than a ping-pong ball. Strings against one ball 3.2M, a ball that grows and cuts 5X 1.5M, walls 300-400k.
+- The average channel would post: the same blocks and clacks with bigger weights, a ball that grows and cuts strings, a New Year countdown. Skipped.
+- Built "tiny against the giant". It starts as a story anyone gets in the first frame: a huge smug face coming down on a small worried one. You want him to survive, he is squeezed to the floor, and the giant's face goes from smug to shock. Then the last hits tick out slowly, and the number that was only a score turns into 3.1415. The moment is "wait... no way", and that is what you send to a friend. The number is real physics, not staged.
+- It doesn't name pi on purpose: somebody has to be the one who says it in the comments.
+- Read it on shares and comments first, then stayed % (a face in the first frame should beat our ~45%).
+- Also swapped out: the last three circles and the last square in this plan (rivals, inside the ball, giant 2).
