@@ -2096,6 +2096,13 @@ sections below about those features describe the archived code.
   IT?"). `ok` = the last string holds 2.2-6.5 s with 2+ misses and hangs from above (~1
   seed in 9, `pick_seed` tries 400). Bounces turn at most `AIM`, toward a tile that's
   left. The ring fill's tap and thump, no new sound; loop ending on. ~20 s, ~50 s to make.
+- **Tiny against the giant (30 Dec):** `format: "giant"` (`clipper/ball_giant.py`, NO_PACK, plan
+  slots only): a 1 kg ball bounces between the floor and a giant 100^n kg one until he turns
+  around; the hit count is exactly pi's digits (31,415), and at the end the
+  comma becomes a point ("3.1415", "wait..."). Never says "pi": that's the viewers' comment. The
+  motion is the exact closed-form solution (checked against an event-by-event run for n = 1-4), so
+  every seed is the same; only the turn is slowed down, tagged "SLOW MOTION". Ring fill's tap and
+  thump, loop ending on. ~12 s, ~45 s to make. Keep `digits` 4: with 3 or 5 the last hit comes seconds too late.
 - **The beat (23 Dec):** from a "math functions you can hear" reel Dean sent (550K
   shares). `format: "beat"` (`clipper/ball_beat.py`, NO_PACK, plan slots only): five
   balls with annoyed faces join one bar apart, each hopping off-beat on its own pad
