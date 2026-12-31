@@ -222,6 +222,36 @@ def caption_for(title: str, description: str) -> str:
     return re.sub(r"(?i)[ \t]*#shorts\b", "", text).strip()[:CAPTION_MAX]
 
 
+def find_posted(token: dict, caption: str, since: float) -> Optional[dict]:
+    """The account's own post with this caption, made after ``since``, or
+    None. For a post that was cut off: did it go up after all? Raises
+    InstagramError when that can't be told."""
+    import datetime
+    import requests
+
+    host = token.get("graph") or GRAPH
+    try:
+        rows = _check(requests.get(f"{host}/{API_VERSION}/{token['ig_id']}/media",
+                                   params={"fields": "id,caption,permalink,timestamp", "limit": 25,
+                                           "access_token": token["access_token"]}, timeout=30)).get("data")
+    except requests.RequestException as e:
+        raise InstagramError(f"Couldn't read the account's posts: {type(e).__name__}")
+    if rows is None:
+        raise InstagramError("Couldn't read the account's posts.")
+
+    def flat(t):
+        return " ".join((t or "").split())
+
+    for r in rows:
+        try:
+            at = datetime.datetime.strptime(r.get("timestamp") or "", "%Y-%m-%dT%H:%M:%S%z").timestamp()
+        except ValueError:
+            at = since
+        if at >= since - 60 and flat(r.get("caption")) == flat(caption):
+            return {"media_id": r["id"], "permalink": r.get("permalink")}
+    return None
+
+
 def publish_reel(token: dict, video_url: str, caption: str, log=None, poll: float = 10.0,
                  timeout: float = 600.0) -> dict:
     """Make a Reel from a public video URL and publish it. Returns

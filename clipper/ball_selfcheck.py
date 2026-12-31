@@ -98,9 +98,11 @@ def slot_status(slots: Iterable[str], videos: List[dict], now: datetime.datetime
         if yt:
             row["status"] = "posted"
             row["video_id"] = yt.get("video_id")
-            ig = next(((v.get("instagram") or {}).get("status") for v in vs if v.get("instagram")), None)
+            ig = next((v["instagram"] for v in vs if v.get("instagram")), None)
             if ig:
-                row["instagram"] = ig
+                row["instagram"] = ig.get("status")
+                if ig.get("status") == "posting" and now.timestamp() - (ig.get("started_at") or 0) > 1800:
+                    row["instagram"] = "stuck"      # a restart cut it off; the autopilot tries again
         elif now < dt + datetime.timedelta(minutes=DUE_AFTER_MIN):
             row["status"] = "waiting"
         elif paused_until and dt.timestamp() < paused_until:
@@ -228,6 +230,7 @@ def daily_check(day: datetime.date, slots: Iterable[str], videos: List[dict], ea
     problems = [p["slot"] for p in posts if p["status"] in ("failed", "no_video")]
     if earth.get("status") in ("no_video", "not_posted") or earth.get("instagram") in ("error",):
         problems.append("earth")
+    problems += [f"{p['slot']} reel" for p in posts if p.get("instagram") in ("stuck", "error")]
     if (out.get("softlock") or {}).get("suspected"):
         problems.append("softlock")
     out["problems"] = problems
