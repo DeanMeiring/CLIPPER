@@ -1048,7 +1048,7 @@ def _balls_last_art(exclude: str) -> Optional[str]:
 BALLS_FORMAT_ROTATION = ("evolve", "escape", "touch", "breakin", "merge", "center", "spikes", "shrink", "jaws",
                          "spiral", "rays", "box", "zen", "trail", "duel", "race", "tourney", "royale", "survivor",
                          "crowd", "ringfill", "sortrace", "territory", "mazerace", "overflow",
-                         "press", "gears", "syringe", "beat", "strings", "giant")
+                         "press", "gears", "syringe", "beat", "strings", "giant", "smiles")
 
 
 # Which kind each posting slot gets, in turn (slot by slot, not day by
@@ -1169,7 +1169,8 @@ BALLS_FORMAT_LABELS = {"evolve": "🧬 Evolve", "escape": "⭕ Escape the ring",
                        "press": "🗜 Hydraulic press", "gears": "⚙️ Gear grinder", "syringe": "💉 Syringe",
                        "beat": "🥁 The last ball makes the beat",
                        "strings": "🪢 Hanging by a string",
-                       "giant": "🗿 Tiny against the giant"}
+                       "giant": "🗿 Tiny against the giant",
+                       "smiles": "💛 He gives his smiles away"}
 
 
 def _balls_tz():
@@ -2121,6 +2122,7 @@ BALLS_NO_SONG_SOUND = {"merge": "knock",          # ball taps; the merges make t
                        "territory": "none", "mazerace": "none", "overflow": "none",
                        "press": "none", "gears": "none", "syringe": "none", "beat": "none", "strings": "none",
                        "giant": "none",
+                       "smiles": "none",
                        **{k: "meow" for k in ("center", "spikes", "jaws", "spiral", "rays", "box", "zen",
                                               "trail", "shrink")}}   # the cursed meow, deeper every bounce
 
@@ -3286,7 +3288,7 @@ def balls_remake_upcoming() -> dict:
 # every made video that hasn't posted yet, once (Dean, 20 Nov: "I don't have
 # to go press a button because I forget"). Small fixes leave it alone, so
 # the queued videos aren't made again for nothing.
-BALLS_LOOK_VERSION = "2026-12-30, tiny against the giant"
+BALLS_LOOK_VERSION = "2026-12-31, he gives his smiles away"
 
 
 def _balls_auto_remake() -> Optional[dict]:
@@ -3926,7 +3928,7 @@ $('m-format').addEventListener('change', () => {
   const kind = $('m-format').value || S.autopilot.today;
   for (const e of document.querySelectorAll('.evolve-only')) e.style.display = kind === 'evolve' ? '' : 'none';
   // the duel, the race and the tournament have no pictures: the balls are the contestants
-  for (const e of document.querySelectorAll('.pack-pick')) e.style.display = ['duel', 'race', 'tourney', 'royale', 'survivor', 'crowd', 'ringfill', 'sortrace', 'territory', 'mazerace', 'overflow', 'press', 'gears', 'syringe', 'beat', 'strings', 'giant'].includes(kind) ? 'none' : '';
+  for (const e of document.querySelectorAll('.pack-pick')) e.style.display = ['duel', 'race', 'tourney', 'royale', 'survivor', 'crowd', 'ringfill', 'sortrace', 'territory', 'mazerace', 'overflow', 'press', 'gears', 'syringe', 'beat', 'strings', 'giant', 'smiles'].includes(kind) ? 'none' : '';
   songPickState();
 });
 function renderAutopilot() {
