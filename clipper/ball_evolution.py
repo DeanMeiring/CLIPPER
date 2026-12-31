@@ -322,11 +322,11 @@ def _font(size: int, name: str = "Inter-Black.ttf"):
 FORMATS = ("evolve", "escape", "touch", "breakin", "merge", "center", "spikes", "shrink", "jaws",
            "spiral", "rays", "box", "zen", "trail", "duel", "race", "tourney", "royale", "survivor",
            "ringfill", "sortrace", "territory", "mazerace", "overflow", "press", "gears", "syringe", "beat", "strings",
-           "giant")
+           "giant", "smiles")
 #   escape/touch: ball_circles.py, breakin: ball_breakin.py, merge: ball_merge.py,
 #   duel/race/tourney/royale: ball_duel.py
 NO_PACK = ("duel", "race", "tourney", "royale", "survivor", "crowd", "ringfill", "sortrace", "territory",
-           "mazerace", "overflow", "press", "gears", "syringe", "beat", "strings", "giant")   # crowd: ball_crowd (commenters)
+           "mazerace", "overflow", "press", "gears", "syringe", "beat", "strings", "giant", "smiles")   # crowd: ball_crowd (commenters)
 FILL_KINDS = ("escape", "spiral", "box", "spikes", "trail")   # recipe["fill"]: finish the job after the final picture      # the balls are the contestants: no picture pack
 
 
@@ -453,6 +453,9 @@ def make_recipe(seed: int, theme=None, course=None, jar=None, fmt=None) -> dict:
     elif fmt == "giant":
         from clipper import ball_giant
         ball_giant.giant_recipe(recipe)
+    elif fmt == "smiles":
+        from clipper import ball_smiles
+        ball_smiles.smiles_recipe(recipe)
     elif fmt == "mazerace":
         from clipper import ball_mazerace
         ball_mazerace.mazerace_recipe(recipe)
@@ -1054,6 +1057,9 @@ def _parts(recipe: dict):
     if recipe.get("format") == "giant":
         from clipper import ball_giant
         return ball_giant.GiantSim, ball_giant.GiantPainter
+    if recipe.get("format") == "smiles":
+        from clipper import ball_smiles
+        return ball_smiles.SmilesSim, ball_smiles.SmilesPainter
     if recipe.get("format") == "mazerace":
         from clipper import ball_mazerace
         return ball_mazerace.MazeRaceSim, ball_mazerace.MazeRacePainter
@@ -1102,6 +1108,8 @@ def good_end(recipe: dict) -> tuple:
         return (13.0, 24.0)
     if recipe.get("format") == "giant":
         return (6.0, 20.0)       # an exact solution: every seed is the same
+    if recipe.get("format") == "smiles":
+        return (10.0, 20.0)
     if recipe.get("format") == "overflow":
         return (18.0, 40.0)
     if recipe.get("format") in ("press", "gears", "syringe"):
@@ -1781,6 +1789,9 @@ def publish_text(recipe: dict) -> dict:
     if fmt == "giant":
         from clipper import ball_giant
         return ball_giant.publish_text(recipe)
+    if fmt == "smiles":
+        from clipper import ball_smiles
+        return ball_smiles.publish_text(recipe)
     if fmt == "mazerace":
         from clipper import ball_mazerace
         return ball_mazerace.publish_text(recipe)

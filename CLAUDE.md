@@ -2103,6 +2103,11 @@ sections below about those features describe the archived code.
   motion is the exact closed-form solution (checked against an event-by-event run for n = 1-4), so
   every seed is the same; only the turn is slowed down, tagged "SLOW MOTION". Ring fill's tap and
   thump, loop ending on. ~12 s, ~45 s to make. Keep `digits` 4: with 3 or 5 the last hit comes seconds too late.
+- **Smiles (31 Dec):** `format: "smiles"` (`clipper/ball_smiles.py`, NO_PACK, plan slots only): one golden
+  smiling ball in a room of 36 grey, sad ones. Everyone he bumps gets colour and a smile, and it costs him one
+  of his: he fades and slows down until he's the only grey one, everything stops and they look at him, then the
+  last one he helped comes back ("ONE CAME BACK"). He steers himself, the rest is bouncing. Ring fill's tap and
+  thump, loop ending on. ~15 s, ~26 s to make, nearly every seed is `ok`.
 - **The beat (23 Dec):** from a "math functions you can hear" reel Dean sent (550K
   shares). `format: "beat"` (`clipper/ball_beat.py`, NO_PACK, plan slots only): five
   balls with annoyed faces join one bar apart, each hopping off-beat on its own pad
