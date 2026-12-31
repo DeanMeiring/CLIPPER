@@ -105,7 +105,7 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 
 ## 31 Dec (Thu planning run)
 - Numbers: rivals 28.4k and 24.7k, plain walls 27.7k and 17.4k, inside 23.8k, strings 7.9k and 4.7k. Weak: "One more bounce and it's stuck" 1.2k in 32 h, "It said it could handle more" 2.1k. The giant: 1.3k and 2 likes in 8 h, so it isn't the story people send on; its second try waits until 3 Jan and has to be earned.
-- Views recover (20k on 25-26 Dec, 66.7k on 27 Dec), but net subs don't: 13 on 27 Dec, against 25-60 a day in the first three weeks of December. Walls get watched, not loved. That's what the new one is for.
+- Views recover (20k on 25-26 Dec, 66.7k on 27 Dec), but net subs don't: 142 for 21-27 Dec against 232 the week before (views 338k against 372k). Walls get watched, not loved. That's what the new one is for.
 - Outside this week: "he made 10,000 happy balls cry" 994k on an 8K channel, "This press is SCARED of a ball" 221k with the best engagement of the list. Feelings travel; bigger numbers alone don't.
 - The average channel would post: a sad ball that infects the others, more balls, a 2027 countdown. We turned the first one round.
 - Built "smiles": the one who cheers everyone up runs out himself. You know somebody like that (or you are that one), and the quiet second where the whole room looks at him is where it hits. Then one comes back. It ends well, so you can send it.
