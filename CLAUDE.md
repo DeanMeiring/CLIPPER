@@ -2419,6 +2419,11 @@ sections below about those features describe the archived code.
   posting is "📸 Post to Instagram" now, not on the YouTube schedule.
   Meta's hosts are blocked in the sandbox: tested with a fake `requests`.
 
+- **Reels cut off by a restart (31 Dec):** the 08:00 Reel sat on "posting" all day because the container
+  stopped seconds after it began. The tick now retries a Reel stuck there for 15+ min (`_balls_reel_cut_off`, up to
+  3 tries, within 24 h), after `instagram.find_posted` checked the account's latest posts for the same caption, so it
+  never goes up twice. The selfcheck calls it "stuck" and lists stuck / failed Reels as problems.
+
 ## Clip layout
 
 - Clips render in the IRL layout by default (`reframe.LetterboxLayout`,

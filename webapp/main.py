@@ -2998,11 +2998,18 @@ def _balls_autopilot_tick(reason: str = "loop") -> dict:
             for v in _balls.videos():
                 yt = v.get("youtube") or {}
                 ts = yt.get("publish_at_ts") or 0
-                if (not ts or ts > time.time() or time.time() - ts > 12 * 3600 or v.get("instagram") or yt.get("removed")
+                old = v.get("instagram") or {}
+                cut_off = _balls_reel_cut_off(v)        # a restart stopped it halfway: try again
+                if (not ts or ts > time.time() or time.time() - ts > (24 if cut_off else 12) * 3600
+                        or (old and not cut_off) or yt.get("removed")
                         or v["id"] in _balls_instagram or not (_balls.video_dir(v["id"]) / "video.mp4").is_file()):
                     continue
                 _balls_instagram.add(v["id"])
-                _balls.update(v["id"], lambda x: x.update(instagram={"status": "posting", "started_at": time.time()}))
+                state = {"status": "posting", "started_at": time.time()}
+                if cut_off:
+                    state.update(first_at=old.get("first_at") or old.get("started_at") or ts, tries=old.get("tries", 1) + 1)
+                    print(f"[instagram] {v['id']} was cut off while posting; try {state['tries']}", flush=True)
+                _balls.update(v["id"], lambda x, state=state: x.update(instagram=state))
                 threading.Thread(target=_balls_post_instagram, args=(v["id"], ig), daemon=True).start()
                 out["instagram"] += 1
         # 3b. playlists for posted videos (and the older ones, a few a day)
@@ -3201,6 +3208,17 @@ def autopilot_tick(key: str = "") -> dict:
 _balls_instagram: set = set()     # videos being posted to Instagram right now
 
 
+BALLS_REEL_TRIES = 3
+BALLS_REEL_STALE = 15 * 60        # longer than a post can take (publish_reel gives up after 10 min)
+
+
+def _balls_reel_cut_off(v: dict) -> bool:
+    """A Reel left on "posting" by a restart, that may be tried again."""
+    ig = v.get("instagram") or {}
+    return (ig.get("status") == "posting" and v["id"] not in _balls_instagram
+            and time.time() - (ig.get("started_at") or 0) > BALLS_REEL_STALE and ig.get("tries", 1) < BALLS_REEL_TRIES)
+
+
 def _balls_post_instagram(vid: str, token: dict) -> None:
     try:
         video = _balls.load(vid)
@@ -3208,8 +3226,16 @@ def _balls_post_instagram(vid: str, token: dict) -> None:
         desc = (video.get("description") or "").strip()
         if (s.get("description") or "").strip():
             desc = (desc + "\n\n" + s["description"].strip()).strip()
-        url = _instagram_public_url(_balls.video_dir(vid) / "video.mp4")
-        res = instagram.publish_reel(token, url, instagram.caption_for(video.get("title") or "", desc))
+        caption = instagram.caption_for(video.get("title") or "", desc)
+        first_at = (video.get("instagram") or {}).get("first_at")
+        res = instagram.find_posted(token, caption, first_at) if first_at else None     # never twice
+        if res:
+            print(f"[instagram] {vid} was already up", flush=True)
+        else:
+            url = _instagram_public_url(_balls.video_dir(vid) / "video.mp4")
+            res = instagram.publish_reel(token, url, caption)
+            if first_at:
+                print(f"[instagram] {vid} posted after all", flush=True)
         _balls.update(vid, lambda v: v.update(instagram={"status": "posted", "posted_at": time.time(), **res}))
     except Exception as e:
         msg = str(e) if isinstance(e, (instagram.InstagramError, HTTPException)) else "Posting to Instagram failed."
