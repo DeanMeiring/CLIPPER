@@ -33,3 +33,24 @@ possible second channel. Research only: nothing is built without Dean's go-ahead
 - Advice: no new channel before Dropvolve hits 1,000 (~18-19 Dec); then a
   3-week would-you-rather pilot (1/day, ~1-2 CPU min a video, real comment
   shares only, no brands). Waiting on Dean.
+
+## 1 Jan 2027 (third edition)
+- Page: https://claude.ai/artifact/N4z2cg4hafmpDYTDwHPUeW
+- Measure: current subs per 10,000 lifetime views. Ink Explainer 55 (tool
+  seller's number), Abel 39, Stick Works 35, Verdane 23, StickDifferent 17,
+  Off The Scale 8, Inner Versus 7, Dropvolve 6, Physics Versus 4, Rival Islands 2.
+- Ranked: 1 would-you-rather (Abel 16.6k -> 41.2k subs, 15 Dec-1 Jan), 2
+  simulated sieges, one question per battle (Verdane, 21.1k subs from 15
+  videos since 2 Nov), 3 stickman mini-stories (StickDifferent 108 -> 26k subs
+  in 2 weeks; heavily copied: test inside Dropvolve), 4 "who wins" / million-
+  player sims (views, few subs: Dropvolve ideas), 5 stick explainers of 13-16
+  min (best conversion, hard). Avoid 1,000-vs-1,000 3D islands (one hit = 96%
+  of the views).
+- Changed since 15 Dec: the first pick's lead grew; stories are new; chess, N
+  cuts and perception puzzles dropped off (no new evidence looked for).
+- Rules: 1 Feb bar stands, unclear for applications still pending that day.
+  YouTube counts ENGAGED views for the Partner Program (49% of Dropvolve's).
+  A Partner suspension can spread to "related" channels. TikTok Creator
+  Rewards doesn't list South Africa.
+- Waiting on Dean: pilot would-you-rather (1 a day, 21 days; keep at 100 subs
+  or 10 subs per 10k views), sieges, or neither.

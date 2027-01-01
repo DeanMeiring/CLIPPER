@@ -110,3 +110,12 @@ asks the advisor before changing the mix, and logs the call here (newest first).
 - The average channel would post: a sad ball that infects the others, more balls, a 2027 countdown. We turned the first one round.
 - Built "smiles": the one who cheers everyone up runs out himself. You know somebody like that (or you are that one), and the quiet second where the whole room looks at him is where it hits. Then one comes back. It ends well, so you can send it.
 - It takes 18:00 on New Year's Eve, the best hour of the day. The walls video moves to 15:00 and today's strings video is dropped.
+
+## 1 Jan 2027 (from the niche research, for the next planning runs)
+- New subs per 10,000 views fell from 7.0 (4-10 Dec: 221 subs, 317k views) to
+  2.3 (23-29 Dec: 75 subs, 332k views). Views held; the walls family wins few
+  followers (Christmas is in there too). Judge kinds on subs as well as views.
+- The Partner Program counts engaged views: 625k of 1.277M in 4-29 Dec (49%).
+  So the distance to 10M is about double what the view counter says.
+- Stories hold people (strings 58-60% stayed vs 51%). Next innovation runs:
+  one recurring character with a small twist ending.
