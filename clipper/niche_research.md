@@ -52,5 +52,5 @@ possible second channel. Research only: nothing is built without Dean's go-ahead
   YouTube counts ENGAGED views for the Partner Program (49% of Dropvolve's).
   A Partner suspension can spread to "related" channels. TikTok Creator
   Rewards doesn't list South Africa.
-- Waiting on Dean: pilot would-you-rather (1 a day, 21 days; keep at 100 subs
-  or 10 subs per 10k views), sieges, or neither.
+- Dean (1 Jan): hold off on a new channel. Dropvolve stays the only one; stories
+  get tested there.
