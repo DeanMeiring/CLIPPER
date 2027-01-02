@@ -2108,6 +2108,11 @@ sections below about those features describe the archived code.
   of his: he fades and slows down until he's the only grey one, everything stops and they look at him, then the
   last one he helped comes back ("ONE CAME BACK"). He steers himself, the rest is bouncing. Ring fill's tap and
   thump, loop ending on. ~15 s, ~26 s to make, nearly every seed is `ok`.
+- **He doesn't fit anywhere (2 Jan):** `format: "fit"` (`clipper/ball_fit.py`, NO_PACK, plan slots only): shapes pop
+  into their holes on a board, a half-moon gets "nope" at six of them, gives up and walks out of the picture; the camera
+  pulls back, the board is a giant face without a mouth, and he drops in ("HE WAS THE SMILE"). The mouth hole is on the
+  board from the start, just below the first view. Choreographed (the seed only changes the order and where they float).
+  Ring fill's tap and thump, loop ending on. ~13 s, ~26 s to make.
 - **The beat (23 Dec):** from a "math functions you can hear" reel Dean sent (550K
   shares). `format: "beat"` (`clipper/ball_beat.py`, NO_PACK, plan slots only): five
   balls with annoyed faces join one bar apart, each hopping off-beat on its own pad

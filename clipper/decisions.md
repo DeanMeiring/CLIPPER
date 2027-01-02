@@ -119,3 +119,12 @@ asks the advisor before changing the mix, and logs the call here (newest first).
   So the distance to 10M is about double what the view counter says.
 - Stories hold people (strings 58-60% stayed vs 51%). Next innovation runs:
   one recurring character with a small twist ending.
+
+## 2 Jan 2027 (Sat innovation run)
+- Last innovations: the giant jumped late, 1.3k at 8 h to 22.3k at 54 h. Smiles: 1.1k at 32 h, 5 likes, no comments. Strings 12.9k, 7.9k, 5.0k, and 20 likes on 1.7k for the newest (our best like rate this week). Plain walls on New Year's Eve 22.9k.
+- Why smiles failed (my read): 37 small faces in the first frame, no one to look at, and the sad part comes after 10 s. Strings and the giant open on one face in trouble.
+- Outside this week: "10,000 balls feel bad for him" 1.5M in 4 days and "he made 10,000 happy balls cry" 1.2M, same 9.7K channel; "nobody wanted the broken one" 119k. Strings against a ball 3.4M. Feelings keep travelling.
+- The average channel would post: another crowd of crying balls, a ball with more strings, a growing gear. Skipped.
+- Built "he doesn't fit anywhere". You know the feeling before you read the title: everyone has a place except him. He gets six "nope"s in six seconds (that part is funny), then the room goes quiet and he leaves. It hits when the camera pulls back and the board is a face with no mouth: he was the smile. That is a video you send to one person.
+- The missing hole is on the board from the first frame, just out of view, so a second watch holds up.
+- It takes today's 18:00 (was smiles 2). 4 Jan 15:00 goes from smiles 3 to rivals. No second "fit" until this one has numbers: the twist only works once.

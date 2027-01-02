@@ -1,287 +1,292 @@
 {
- "made": "2026-12-31",
- "notes": [
-  "31 Dec plan (Thu run): the walls family is the base (rivals, inside, plain, exit), about three a day, with one crash box every two or three days. Plain circles and squares stay out until a run says otherwise: the last eight circles sit at 92-7.1k (median ~600), the square comeback at 92.",
-  "New: 'smiles' (one happy ball gives 36 sad ones a smile and runs out himself). 31 Dec 18:00, 2 Jan 18:00, 4 Jan 15:00. Read it on shares, comments and likes per 1,000 first. If the first is under 2k with no comments at 40 h, the 4 Jan one becomes rivals.",
-  "Giant: 1.3k views, 2 likes, 0 comments in 8 h, so its second try moved from 1 Jan to 3 Jan 15:00; only if the first one passes 3k by then, else walls.",
-  "Strings: 7.9k, 4.7k, 1.4k (6 h). They stay, one every day or two.",
-  "Moonshot (Sat run) may take one slot a day; keep its slots."
- ],
- "slots": [
-  {
-   "at": "2026-12-31T08:00",
-   "format": "ringfill",
-   "hook": "Go back to the first second",
-   "recipe": {
-    "walls": true,
-    "inside": true,
-    "palette": 4
-   },
-   "why": "inside the ball instead of a circle: 22k and 24k, 147% average watched"
-  },
-  {
-   "at": "2026-12-31T12:00",
-   "format": "ringfill",
-   "hook": "Only one of them sees 2027",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 6,
-    "rivals": true,
-    "pair": 0
-   },
-   "why": "two balls, the colours of the 32k one, New Year stake"
-  },
-  {
-   "at": "2026-12-31T15:00",
-   "format": "ringfill",
-   "hook": "It locked itself in before midnight",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 3
-   },
-   "why": "walls, New Year's Eve"
-  },
-  {
-   "at": "2026-12-31T18:00",
-   "format": "smiles",
-   "hook": "He had 36 smiles to give away",
-   "recipe": {
-    "palette": 0
-   },
-   "why": "moonshot in the best hour: you feel sorry for the one who gives everything, then somebody comes back. A thing to send to a friend on New Year's Eve"
-  },
-  {
-   "at": "2026-12-31T20:00",
-   "format": "box",
-   "hook": "This box won't make it to 2027",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "New Year's Eve crash box"
-  },
-  {
-   "at": "2027-01-01T08:00",
-   "format": "ringfill",
-   "hook": "They both had one resolution",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 4,
-    "rivals": true,
-    "pair": 1
-   },
-   "why": "rivals instead of a circle"
-  },
-  {
-   "at": "2027-01-01T12:00",
-   "format": "ringfill",
-   "hook": "First bad decision of 2027",
-   "recipe": {
-    "walls": true,
-    "palette": 5
-   },
-   "why": "round walls instead of the second giant (first one: 2 likes on 1.3k views)"
-  },
-  {
-   "at": "2027-01-01T15:00",
-   "format": "ringfill",
-   "hook": "New year. Same box?",
-   "recipe": {
-    "walls": true,
-    "inside": true,
-    "palette": 0
-   },
-   "why": "inside the ball: it gets out and is right back where it began, on New Year's Day"
-  },
-  {
-   "at": "2027-01-01T18:00",
-   "format": "strings",
-   "hook": "He has one job: stay asleep",
-   "recipe": {
-    "palette": 1
-   },
-   "why": "strings, only if it earned it"
-  },
-  {
-   "at": "2027-01-01T20:00",
-   "format": "ringfill",
-   "hook": "Its resolution was no more walls",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 2
-   },
-   "why": "walls, a New Year joke"
-  },
-  {
-   "at": "2027-01-02T08:00",
-   "format": "ringfill",
-   "hook": "The answer was inside it the whole time",
-   "recipe": {
-    "walls": true,
-    "inside": true,
-    "palette": 6
-   },
-   "why": "inside the ball: 22k and 24k, the most rewatched thing we make"
-  },
-  {
-   "at": "2027-01-02T12:00",
-   "format": "ringfill",
-   "hook": "One of these two is bluffing",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 6,
-    "rivals": true,
-    "pair": 0
-   },
-   "why": "rivals: 27k, 28k and 25k"
-  },
-  {
-   "at": "2027-01-02T15:00",
-   "format": "box",
-   "hook": "It was fine until it wasn't",
-   "recipe": {
-    "crash": true,
-    "burst": false,
-    "shape": "square",
-    "hot_start": false
-   },
-   "why": "crash box: the most likes per view of this week (20 on 2k)"
-  },
-  {
-   "at": "2027-01-02T18:00",
-   "format": "smiles",
-   "hook": "Look what it costs him",
-   "recipe": {
-    "palette": 1
-   },
-   "why": "smiles 2, other colours, the title points at him instead of the number"
-  },
-  {
-   "at": "2027-01-02T20:00",
-   "format": "ringfill",
-   "hook": "You can feel the room getting smaller",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 4
-   },
-   "why": "plain walls in the colours of the 27.7k one"
-  },
-  {
-   "at": "2027-01-03T08:00",
-   "format": "ringfill",
-   "hook": "It ran out of places to be",
-   "recipe": {
-    "walls": true,
-    "palette": 5
-   },
-   "why": "round walls"
-  },
-  {
-   "at": "2027-01-03T12:00",
-   "format": "strings",
-   "hook": "Just let him sleep",
-   "recipe": {
-    "palette": 2
-   },
-   "why": "strings: the title takes his side"
-  },
-  {
-   "at": "2027-01-03T15:00",
-   "format": "giant",
-   "hook": "All that for one number",
-   "recipe": {
-    "digits": 4,
-    "palette": 1
-   },
-   "why": "giant 2, only if the first passed 3k; else walls"
-  },
-  {
-   "at": "2027-01-03T18:00",
-   "format": "ringfill",
-   "hook": "Zoom out. A bit more. Oh.",
-   "recipe": {
-    "walls": true,
-    "inside": true,
-    "palette": 4
-   },
-   "why": "inside the ball in its best colours, best hour"
-  },
-  {
-   "at": "2027-01-03T20:00",
-   "format": "ringfill",
-   "hook": "Somebody's going home early",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 6,
-    "rivals": true,
-    "pair": 2
-   },
-   "why": "rivals"
-  },
-  {
-   "at": "2027-01-04T08:00",
-   "format": "ringfill",
-   "hook": "Back to work. One of them won't make it",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 4,
-    "rivals": true,
-    "pair": 1
-   },
-   "why": "rivals, first Monday of the year: everyone's mood"
-  },
-  {
-   "at": "2027-01-04T12:00",
-   "format": "ringfill",
-   "hook": "It can see the way out",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 4,
-    "exit": "out"
-   },
-   "why": "exit where it gets out (18.5k, 6.2k)"
-  },
-  {
-   "at": "2027-01-04T15:00",
-   "format": "smiles",
-   "hook": "He gave every single one away",
-   "recipe": {
-    "palette": 2
-   },
-   "why": "smiles 3, only if the first one earned it"
-  },
-  {
-   "at": "2027-01-04T18:00",
-   "format": "ringfill",
-   "hook": "It thought it had more room",
-   "recipe": {
-    "walls": true,
-    "shape": "square",
-    "palette": 2
-   },
-   "why": "plain walls"
-  },
-  {
-   "at": "2027-01-04T20:00",
-   "format": "ringfill",
-   "hook": "Wait, that's the same ball",
-   "recipe": {
-    "walls": true,
-    "inside": true,
-    "palette": 0
-   },
-   "why": "inside the ball"
-  }
- ]
+  "made": "2026-12-31",
+  "notes": [
+    "31 Dec plan (Thu run): the walls family is the base (rivals, inside, plain, exit), about three a day, with one crash box every two or three days. Plain circles and squares stay out until a run says otherwise: the last eight circles sit at 92-7.1k (median ~600), the square comeback at 92.",
+    "New: 'smiles' (one happy ball gives 36 sad ones a smile and runs out himself). 31 Dec 18:00, 2 Jan 18:00, 4 Jan 15:00. Read it on shares, comments and likes per 1,000 first. If the first is under 2k with no comments at 40 h, the 4 Jan one becomes rivals.",
+    "Giant: 1.3k views, 2 likes, 0 comments in 8 h, so its second try moved from 1 Jan to 3 Jan 15:00; only if the first one passes 3k by then, else walls.",
+    "Strings: 7.9k, 4.7k, 1.4k (6 h). They stay, one every day or two.",
+    "Moonshot (Sat run) may take one slot a day; keep its slots.",
+    "2 Jan (Sat run): 'fit' (He doesn't fit anywhere) takes 2 Jan 18:00 from smiles 2; smiles is done unless its numbers turn. Giant 1 jumped late to 22k, so 3 Jan 15:00 stays. Read 'fit' on comments, likes and stayed %; a second one only if it earns it, and with a different picture at the end, since the twist is known."
+  ],
+  "slots": [
+    {
+      "at": "2026-12-31T08:00",
+      "format": "ringfill",
+      "hook": "Go back to the first second",
+      "recipe": {
+        "walls": true,
+        "inside": true,
+        "palette": 4
+      },
+      "why": "inside the ball instead of a circle: 22k and 24k, 147% average watched"
+    },
+    {
+      "at": "2026-12-31T12:00",
+      "format": "ringfill",
+      "hook": "Only one of them sees 2027",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 6,
+        "rivals": true,
+        "pair": 0
+      },
+      "why": "two balls, the colours of the 32k one, New Year stake"
+    },
+    {
+      "at": "2026-12-31T15:00",
+      "format": "ringfill",
+      "hook": "It locked itself in before midnight",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 3
+      },
+      "why": "walls, New Year's Eve"
+    },
+    {
+      "at": "2026-12-31T18:00",
+      "format": "smiles",
+      "hook": "He had 36 smiles to give away",
+      "recipe": {
+        "palette": 0
+      },
+      "why": "moonshot in the best hour: you feel sorry for the one who gives everything, then somebody comes back. A thing to send to a friend on New Year's Eve"
+    },
+    {
+      "at": "2026-12-31T20:00",
+      "format": "box",
+      "hook": "This box won't make it to 2027",
+      "recipe": {
+        "crash": true,
+        "burst": false,
+        "shape": "square",
+        "hot_start": false
+      },
+      "why": "New Year's Eve crash box"
+    },
+    {
+      "at": "2027-01-01T08:00",
+      "format": "ringfill",
+      "hook": "They both had one resolution",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 4,
+        "rivals": true,
+        "pair": 1
+      },
+      "why": "rivals instead of a circle"
+    },
+    {
+      "at": "2027-01-01T12:00",
+      "format": "ringfill",
+      "hook": "First bad decision of 2027",
+      "recipe": {
+        "walls": true,
+        "palette": 5
+      },
+      "why": "round walls instead of the second giant (first one: 2 likes on 1.3k views)"
+    },
+    {
+      "at": "2027-01-01T15:00",
+      "format": "ringfill",
+      "hook": "New year. Same box?",
+      "recipe": {
+        "walls": true,
+        "inside": true,
+        "palette": 0
+      },
+      "why": "inside the ball: it gets out and is right back where it began, on New Year's Day"
+    },
+    {
+      "at": "2027-01-01T18:00",
+      "format": "strings",
+      "hook": "He has one job: stay asleep",
+      "recipe": {
+        "palette": 1
+      },
+      "why": "strings, only if it earned it"
+    },
+    {
+      "at": "2027-01-01T20:00",
+      "format": "ringfill",
+      "hook": "Its resolution was no more walls",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 2
+      },
+      "why": "walls, a New Year joke"
+    },
+    {
+      "at": "2027-01-02T08:00",
+      "format": "ringfill",
+      "hook": "The answer was inside it the whole time",
+      "recipe": {
+        "walls": true,
+        "inside": true,
+        "palette": 6
+      },
+      "why": "inside the ball: 22k and 24k, the most rewatched thing we make"
+    },
+    {
+      "at": "2027-01-02T12:00",
+      "format": "ringfill",
+      "hook": "One of these two is bluffing",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 6,
+        "rivals": true,
+        "pair": 0
+      },
+      "why": "rivals: 27k, 28k and 25k"
+    },
+    {
+      "at": "2027-01-02T15:00",
+      "format": "box",
+      "hook": "It was fine until it wasn't",
+      "recipe": {
+        "crash": true,
+        "burst": false,
+        "shape": "square",
+        "hot_start": false
+      },
+      "why": "crash box: the most likes per view of this week (20 on 2k)"
+    },
+    {
+      "at": "2027-01-02T18:00",
+      "format": "fit",
+      "hook": "He doesn't fit anywhere",
+      "recipe": {
+        "palette": 0
+      },
+      "why": "moonshot: everybody has felt like the one without a place, and the pull-back turns him into the giant's smile. Something to send to a friend"
+    },
+    {
+      "at": "2027-01-02T20:00",
+      "format": "ringfill",
+      "hook": "You can feel the room getting smaller",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 4
+      },
+      "why": "plain walls in the colours of the 27.7k one"
+    },
+    {
+      "at": "2027-01-03T08:00",
+      "format": "ringfill",
+      "hook": "It ran out of places to be",
+      "recipe": {
+        "walls": true,
+        "palette": 5
+      },
+      "why": "round walls"
+    },
+    {
+      "at": "2027-01-03T12:00",
+      "format": "strings",
+      "hook": "Just let him sleep",
+      "recipe": {
+        "palette": 2
+      },
+      "why": "strings: the title takes his side"
+    },
+    {
+      "at": "2027-01-03T15:00",
+      "format": "giant",
+      "hook": "All that for one number",
+      "recipe": {
+        "digits": 4,
+        "palette": 1
+      },
+      "why": "giant 2, only if the first passed 3k; else walls"
+    },
+    {
+      "at": "2027-01-03T18:00",
+      "format": "ringfill",
+      "hook": "Zoom out. A bit more. Oh.",
+      "recipe": {
+        "walls": true,
+        "inside": true,
+        "palette": 4
+      },
+      "why": "inside the ball in its best colours, best hour"
+    },
+    {
+      "at": "2027-01-03T20:00",
+      "format": "ringfill",
+      "hook": "Somebody's going home early",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 6,
+        "rivals": true,
+        "pair": 2
+      },
+      "why": "rivals"
+    },
+    {
+      "at": "2027-01-04T08:00",
+      "format": "ringfill",
+      "hook": "Back to work. One of them won't make it",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 4,
+        "rivals": true,
+        "pair": 1
+      },
+      "why": "rivals, first Monday of the year: everyone's mood"
+    },
+    {
+      "at": "2027-01-04T12:00",
+      "format": "ringfill",
+      "hook": "It can see the way out",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 4,
+        "exit": "out"
+      },
+      "why": "exit where it gets out (18.5k, 6.2k)"
+    },
+    {
+      "at": "2027-01-04T15:00",
+      "format": "ringfill",
+      "hook": "Nobody is helping the blue one",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 6,
+        "rivals": true,
+        "pair": 0
+      },
+      "why": "rivals instead of smiles 3: the first smiles sits at 1.1k with no comments after 32 h"
+    },
+    {
+      "at": "2027-01-04T18:00",
+      "format": "ringfill",
+      "hook": "It thought it had more room",
+      "recipe": {
+        "walls": true,
+        "shape": "square",
+        "palette": 2
+      },
+      "why": "plain walls"
+    },
+    {
+      "at": "2027-01-04T20:00",
+      "format": "ringfill",
+      "hook": "Wait, that's the same ball",
+      "recipe": {
+        "walls": true,
+        "inside": true,
+        "palette": 0
+      },
+      "why": "inside the ball"
+    }
+  ]
 }
